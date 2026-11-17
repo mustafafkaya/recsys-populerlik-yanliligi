@@ -1,6 +1,7 @@
 # Film Önerilerinde Popülerlik Yanlılığını Azaltan Kişiselleştirilmiş Yeniden Sıralama
 
 Doktora dersi **Öneri Sistemleri (RecSys)** dönem projesi — Dr. Öğr. Üyesi Resul Tuğay
+
 Mustafa Kaya, Bilgisayar Mühendisliği, Atatürk Üniversitesi
 
 ## Problem
