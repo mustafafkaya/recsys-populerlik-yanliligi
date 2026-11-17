@@ -1,0 +1,60 @@
+ADIM 5a - GRUP BAZLI lambda (katkimizin ilk denemesi)
+Gruplar (kesif egilimine gore 3 esit dilim): dusuk (0.0-0.106, 2014 kisi, gecmiste az bilinen %6.2), orta (0.106-0.192, 2013 kisi, gecmiste az bilinen %14.8), yuksek (0.192-0.784, 2013 kisi, gecmiste az bilinen %28.9)
+Secim (sadece dogrulama): NDCG@10 kaybi <= %5 iken ortalama JS en kucuk.
+  tek lambda (ince izgara 0.01): 0.83
+  grup lambda (izgara 0.05)    : dusuk=0.8, orta=0.85, yuksek=0.85
+
+--- SONUC (kisaca) ---
+  Ayni test dogrulugunda grup lambda'nin JS'si, ince tek-lambda egrisine gore %-0.6 (negatif = grup daha iyi). Butce %1-%10 arasinda bu fark %-6.3 ile %+14.6 arasinda.
+  Rastgele 3 grup (20 deneme, %5 butce): fark ort. %+6.5 (en az %-6.2, en cok %+16.5).
+  -> Kesif egilimine gore gruplamak, tek lambda'ya gore belirgin bir kazanc saglamadi.
+  Neden: uc grubun dogruluk bedeli neredeyse ayni. Test NDCG kaybi lambda=0.8'de dusuk %5.9, orta %5.5, yuksek %5.3; lambda=1'de dusuk %12.2, orta %12.2, yuksek %11.8.
+  CP zaten her kullaniciyi KENDI gecmisine (P_u) benzetiyor; kisisellestirme yontemin icinde var.
+
+--- TEST sonuclari (ilk 10 oneri) ---
+                                 NDCG@10  Recall@10  Precision@10     ARP@10  pay_populer  pay_orta  pay_az_bilinen  katalog_kapsami  kalibrasyon_hatasi_JS
+BPR-MF (lambda=0)                 0.1227     0.0585        0.1100  1171.7702       0.4811    0.4796          0.0393           0.4644                 0.1386
+Tek lambda = 0.8 (Adim 3)         0.1159     0.0582        0.1075  1073.8030       0.3977    0.5253          0.0770           0.5146                 0.0560
+Tek lambda = 0.83 (ince izgara)   0.1152     0.0580        0.1069  1058.8671       0.3865    0.5300          0.0835           0.5208                 0.0479
+Grup lambda = 0.8/0.85/0.85       0.1150     0.0579        0.1067  1056.3570       0.3865    0.5256          0.0879           0.5254                 0.0455
+
+--- TEST: kesif gruplarina gore ---
+                         BPR-MF (lambda=0)  Tek lambda = 0.8 (Adim 3)  Tek lambda = 0.83 (ince izgara)  Grup lambda = 0.8/0.85/0.85
+NDCG_dusuk_kesif                    0.1120                     0.1053                           0.1046                       0.1053
+JS_dusuk_kesif                      0.1438                     0.0622                           0.0559                       0.0622
+az_bilinen_dusuk_kesif              0.0017                     0.0074                           0.0093                       0.0074
+NDCG_orta_kesif                     0.1224                     0.1157                           0.1150                       0.1143
+JS_orta_kesif                       0.1357                     0.0613                           0.0501                       0.0422
+az_bilinen_orta_kesif               0.0180                     0.0559                           0.0660                       0.0743
+NDCG_yuksek_kesif                   0.1339                     0.1268                           0.1260                       0.1252
+JS_yuksek_kesif                     0.1363                     0.0446                           0.0376                       0.0321
+az_bilinen_yuksek_kesif             0.0982                     0.1675                           0.1753                       0.1820
+(gecmiste az bilinen payi: dusuk %6.2, orta %14.8, yuksek %28.9)
+
+--- TEST: grup lambda vs tek lambda=0.83 (ayni kullanicilar, eslestirilmis Wilcoxon testi) ---
+  NDCG@10: ort. fark (grup - tek) = -0.00023 (grup daha iyi 320 / daha kotu 373 / esit 5347 kullanici)  Wilcoxon p = 0.21
+  kalibrasyon hatasi JS: ort. fark (grup - tek) = -0.00240 (grup daha iyi 566 / daha kotu 332 / esit 5142 kullanici)  Wilcoxon p = 7.8e-08
+  Not: JS farki kucuk ve grup lambda biraz daha dusuk NDCG noktasinda; ayni NDCG'de tek-lambda egrisiyle karsilastirinca fark %-0.6. Yani anlamli p-degeri, egri uzerinde biraz kaymaktan geliyor.
+
+--- Butce taramasi (dogrulamada secilen lambda'lar, TEST sonuclari) ---
+ butce      yontem  lambda_dusuk  lambda_orta  lambda_yuksek  test_NDCG@10  test_JS  egride_ayni_NDCGdeki_JS  JS_farki_%
+  0.01  tek_lambda          0.40         0.40           0.40        0.1204   0.1157                   0.1157     -0.0000
+  0.01 grup_lambda          0.50         0.75           0.00        0.1194   0.1050                   0.1055     -0.4458
+  0.02  tek_lambda          0.57         0.57           0.57        0.1188   0.0971                   0.0971     -0.0000
+  0.02 grup_lambda          0.70         0.85           0.00        0.1182   0.0854                   0.0881     -3.0814
+  0.03  tek_lambda          0.68         0.68           0.68        0.1178   0.0811                   0.0811      0.0000
+  0.03 grup_lambda          0.80         0.85           0.45        0.1168   0.0710                   0.0713     -0.2987
+  0.04  tek_lambda          0.78         0.78           0.78        0.1162   0.0609                   0.0609     -0.0000
+  0.04 grup_lambda          0.75         0.85           0.75        0.1159   0.0566                   0.0553      2.3479
+  0.05  tek_lambda          0.83         0.83           0.83        0.1152   0.0479                   0.0479     -0.0000
+  0.05 grup_lambda          0.80         0.85           0.85        0.1150   0.0455                   0.0458     -0.6275
+  0.06  tek_lambda          0.86         0.86           0.86        0.1141   0.0389                   0.0389     -0.0000
+  0.06 grup_lambda          0.90         0.90           0.80        0.1139   0.0349                   0.0373     -6.2983
+  0.07  tek_lambda          0.90         0.90           0.90        0.1129   0.0275                   0.0275     -0.0000
+  0.07 grup_lambda          0.95         0.90           0.85        0.1127   0.0253                   0.0251      1.0930
+  0.08  tek_lambda          0.93         0.93           0.93        0.1119   0.0197                   0.0197     -0.0000
+  0.08 grup_lambda          0.95         0.95           0.90        0.1116   0.0194                   0.0184      5.4846
+  0.09  tek_lambda          0.96         0.96           0.96        0.1104   0.0138                   0.0138     -0.0000
+  0.09 grup_lambda          0.95         0.95           0.95        0.1109   0.0157                   0.0157     -0.0000
+  0.10  tek_lambda          0.98         0.98           0.98        0.1092   0.0109                   0.0109     -0.0000
+  0.10 grup_lambda          0.95         1.00           1.00        0.1087   0.0118                   0.0103     14.6350
