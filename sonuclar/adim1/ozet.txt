@@ -1,0 +1,25 @@
+Kullanici sayisi        : 6040
+Film sayisi             : 3706
+Etkilesim sayisi        : 1000209
+Seyreklik (bos oran)    : 0.9553
+Kullanici basina etkilesim: min=20, medyan=96, ort=165.6, maks=2314
+Film basina etkilesim   : min=1, medyan=123, ort=269.9, maks=3428
+
+Egitim: 720066  Dogrulama: 80127  Test: 200016
+
+Populerlik gruplari (egitim verisi):
+            film_sayisi  etkilesim  etkilesim_payi  film_payi
+grup                                                         
+az_bilinen         2554     144061           0.200      0.699
+orta               1005     432431           0.601      0.275
+populer              95     143574           0.199      0.026
+
+Kullanici profilleri - az bilinen payi (kesif egilimi):
+count    6040.000
+mean        0.166
+std         0.110
+min         0.000
+25%         0.086
+50%         0.146
+75%         0.222
+max         0.784
