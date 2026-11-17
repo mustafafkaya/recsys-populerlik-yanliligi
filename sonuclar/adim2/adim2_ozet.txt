@@ -1,0 +1,29 @@
+Ayar aramasi (dogrulama verisi, en iyiden kotuye):
+ embedding_size  learning_rate  weight_decay  valid_NDCG@10  valid_Recall@10  en_iyi_tur  sure_sn
+            128          0.001       0.00000         0.0791           0.0831          42      133
+             64          0.001       0.00000         0.0790           0.0812          55      130
+             64          0.002       0.00000         0.0780           0.0792          24       72
+             32          0.001       0.00000         0.0779           0.0765          53      114
+             32          0.002       0.00000         0.0777           0.0780          42      100
+            128          0.002       0.00000         0.0771           0.0814          27       96
+             32          0.002       0.00001         0.0762           0.0684          44      111
+             32          0.001       0.00001         0.0758           0.0669          57      136
+
+Model: BPR-MF (RecBole)  ayar: {'embedding_size': 128, 'learning_rate': 0.001, 'weight_decay': 0.0}  tohum: 2020
+Egitim: 53 tur surdu, en iyi tur: 42, 125 sn (erken durdurma: 10 tur iyilesme yoksa dur)
+RecBole dogrulama: NDCG@10=0.0791  Recall@10=0.0831
+RecBole test     : NDCG@10=0.1227  Recall@10=0.0585  Recall@100=0.3338
+
+--- VALID listesi (ilk 10 oneri; aday dosyasi: adaylar_valid.csv) ---
+           NDCG@10  Recall@10     ARP@10  pay_populer  pay_orta  pay_az_bilinen  katalog_kapsami  farkli_film  Recall@100
+BPR-MF      0.0791     0.0831  1184.9977       0.4883    0.4734          0.0382           0.4603       1706.0      0.4277
+EnPopuler   0.0558     0.0428  2219.1824       0.9996    0.0004          0.0000           0.0297        110.0         NaN
+
+--- TEST listesi (ilk 10 oneri; aday dosyasi: adaylar_test.csv) ---
+           NDCG@10  Recall@10     ARP@10  pay_populer  pay_orta  pay_az_bilinen  katalog_kapsami  farkli_film  Recall@100
+BPR-MF      0.1227     0.0585  1171.7702       0.4811    0.4796          0.0393           0.4644       1721.0      0.3338
+EnPopuler   0.1101     0.0375  2201.4821       0.9990    0.0010          0.0000           0.0316        117.0         NaN
+
+Kullanici gecmisi (egitim): populer=0.199 orta=0.601 az_bilinen=0.200  ortalama izlenme sayisi=669
+Katalog kapsami paydasi: 3706 film. ARP = onerilen filmlerin egitimdeki ortalama izlenme sayisi.
+Recall@100 = yeniden siralamanin ulasabilecegi ust sinir (test filmlerinin kaci 100 adayin icinde).
