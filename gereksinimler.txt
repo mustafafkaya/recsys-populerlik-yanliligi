@@ -1,0 +1,12 @@
+# RecSys donem projesi - paket surumleri
+# Bu surumlerle Adim 2 ve Adim 3 birebir ayni sonucu verdi (17 Kasim 2026, Python 3.13, CPU).
+# Kurulum: pip install -r gereksinimler.txt
+# Adim 1 ve Adim 3 sadece numpy/pandas/matplotlib ister (adim3_kontrol.py ayrica scipy).
+# torch, recbole, kmeans-pytorch sadece Adim 2 (BPR-MF) icin gerekli.
+numpy==2.5.3
+pandas==3.0.5
+matplotlib==3.11.2
+scipy==1.18.1
+torch==2.15.0
+recbole==1.2.0
+kmeans-pytorch==0.3

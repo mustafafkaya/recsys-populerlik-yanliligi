@@ -1,0 +1,11 @@
+# Veri GitHub'a konmaz (MovieLens lisansi: yeniden dagitim yok). Adim 1 veriyi kendisi indirir.
+veri/
+*.zip
+# Buyuk ara dosyalar (yeniden uretilebilir)
+adaylar_*.csv
+*_oneriler_test.csv
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
