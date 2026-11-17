@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Tum adimlari sirayla calistirir (CPU'da toplam ~6-7 dk). Depo kok klasorunden calistir: bash calistir.sh
+set -e
+V=veri
+python kod/adim1_veri.py --raw-dir $V/ml-1m --out-dir $V/adim1                       # veriyi indirir, boler, gruplar
+python kod/adim2_bprmf.py --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --out-dir $V/adim2
+python kod/adim2_kontrol.py $V/adim1/recbole_veri $V/adim1/film_gruplari.csv $V/adim2
+ORTAK="--adaylar $V/adim2 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv"
+python kod/adim3_cp.py $ORTAK --out-dir sonuclar/adim3
+python kod/adim3_kontrol.py $V/adim2 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv $V/adim1/kullanici_profilleri.csv sonuclar/adim3
+python kod/adim5a_grup_lambda.py $ORTAK --out-dir sonuclar/adim5a
+python kod/adim5a_kontrol.py $V/adim2 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv $V/adim1/kullanici_profilleri.csv sonuclar/adim5a

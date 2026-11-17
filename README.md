@@ -1,0 +1,69 @@
+# Film Önerilerinde Popülerlik Yanlılığını Azaltan Kişiselleştirilmiş Yeniden Sıralama
+
+Doktora dersi **Öneri Sistemleri (RecSys)** dönem projesi — Dr. Öğr. Üyesi Resul Tuğay
+Mustafa Kaya, Bilgisayar Mühendisliği, Atatürk Üniversitesi
+
+## Problem
+
+Öneri sistemleri çok izlenen (popüler) filmleri gereğinden fazla önerir; az bilinen ama kullanıcıya uygun filmler görünmez kalır.
+Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popülerlik dağılımına yaklaştırılacak şekilde **yeniden sıralanır**
+(Calibrated Popularity, CP — Abdollahpouri vd.). Önerdiğimiz iyileştirme: doğruluk ile kalibrasyon arasındaki dengeyi ayarlayan
+λ'nın herkes için aynı değil, kullanıcıya göre seçilmesi.
+
+## Durum
+
+| Adım | İçerik | Durum |
+|---|---|---|
+| 1 | Veri: MovieLens-1M, zaman sıralı bölme, popülerlik grupları | Tamam |
+| 2 | Temel model: BPR-MF (RecBole), kullanıcı başına 100 aday | Tamam |
+| 3 | CP yeniden sıralama, tek λ, doğruluk-popülerlik eğrisi | Tamam |
+| 5a | Katkı, ilk deneme: grup bazlı λ (keşif eğilimine göre 3 grup) | Tamam: belirgin kazanç yok |
+| 4 | Ara rapor (2 Aralık) | Sıradaki |
+| 5b | Katkı: kişisel λ_u | Planlanıyor |
+| 6 | Final rapor (2 Ocak) | — |
+
+## Ana sonuçlar (test, ilk 10 öneri)
+
+| Yöntem | NDCG@10 | Recall@10 | Precision@10 | az bilinen payı | katalog kapsamı | kalibrasyon hatası (JS) ↓ |
+|---|---|---|---|---|---|---|
+| En popüler | 0,1101 | 0,0375 | — | %0 | %3,2 | — |
+| BPR-MF | 0,1227 | 0,0585 | 0,1100 | %3,9 | %46,4 | 0,139 |
+| CP, tek λ = 0,8 | 0,1159 | 0,0582 | 0,1075 | %7,7 | %51,5 | 0,056 |
+| CP, tek λ = 0,83 (ince ızgara) | 0,1152 | 0,0580 | 0,1069 | %8,4 | %52,1 | 0,048 |
+| CP, grup λ = 0,8 / 0,85 / 0,85 | 0,1150 | 0,0579 | 0,1067 | %8,8 | %52,5 | 0,046 |
+
+- λ doğrulama verisiyle seçildi (NDCG@10 kaybı en fazla %5). Kullanıcıların geçmişinde az bilinen film payı ortalama %16,6.
+- CP, %5,5 doğruluk kaybıyla az bilinen payını iki katına çıkarıyor ve kalibrasyon hatasını %60 azaltıyor.
+- Grup bazlı λ, aynı doğrulukta tek λ ile neredeyse aynı (fark %-0,6; rastgele gruplar da benzer). Nedeni: üç grubun doğruluk bedeli aynı.
+  Ayrıntılar: [`sonuclar/adim5a/adim5a_ozet.txt`](sonuclar/adim5a/adim5a_ozet.txt).
+
+![Adım 3 eğrisi](sonuclar/adim3/adim3_egri.png)
+
+## Klasörler
+
+```
+kod/        adim1_veri.py, adim2_bprmf.py (+ _kontrol), adim3_cp.py (+ _kontrol), adim5a_grup_lambda.py (+ _kontrol)
+sonuclar/   her adımın özet dosyası, grafikleri ve tabloları
+raporlar/   proje önerisi (.pdf, .tex, .md); ara ve final rapor buraya gelecek
+veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
+```
+
+## Çalıştırma
+
+```bash
+pip install -r gereksinimler.txt   # Python 3.13; torch/recbole sadece Adım 2 için
+bash calistir.sh                    # tüm adımlar + kontroller, CPU'da ~6-7 dk
+```
+
+- Adım 1, MovieLens-1M'i GroupLens sitesinden kendisi indirir. Veri, lisansı gereği bu depoya konmadı.
+- Her `*_kontrol.py`, ilgili adımın sonuçlarını ayrı ve sade bir kodla baştan hesaplar.
+- Tohum 2020 ile Adım 2 aynı sonucu verir; paket sürümleri `gereksinimler.txt` dosyasında.
+
+## Kaynaklar
+
+- F. M. Harper, J. A. Konstan. The MovieLens datasets: History and context. ACM TiiS, 2015.
+- S. Rendle vd. BPR: Bayesian personalized ranking from implicit feedback. UAI, 2009.
+- H. Steck. Calibrated recommendations. ACM RecSys, 2018.
+- H. Abdollahpouri, M. Mansoury, R. Burke, B. Mobasher. Addressing the multistakeholder impact of popularity bias in recommendation through calibration. arXiv, 2020.
+- H. Abdollahpouri, M. Mansoury, R. Burke, B. Mobasher, E. Malthouse. User-centered evaluation of popularity bias in recommender systems. ACM UMAP, 2021.
+- W. X. Zhao vd. RecBole: Towards a unified, comprehensive and efficient framework for recommendation algorithms. ACM CIKM, 2021.
