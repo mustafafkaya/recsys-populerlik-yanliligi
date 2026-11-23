@@ -1,0 +1,239 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+
+\newcommand{\lam}{\lambda}
+\newcommand{\JS}{\mathrm{JS}}
+
+\begin{document}
+
+\title{Personalized Re-ranking to Mitigate Popularity Bias\\in Movie Recommendations\\
+\large Intermediate Report}
+
+\author{\IEEEauthorblockN{Mustafa Kaya}
+\IEEEauthorblockA{\textit{Department of Computer Engineering} \\
+\textit{Atat\"urk University}\\
+Erzurum, T\"urkiye \\
+kayamustafa@atauni.edu.tr}}
+
+\maketitle
+
+\begin{abstract}
+Recommender systems tend to over-expose a small set of popular items, a problem known as popularity bias. This project mitigates popularity bias in movie recommendation with a post-processing re-ranking step and investigates whether the strength of the correction should be personalized. On MovieLens-1M with a per-user chronological split, BPR-MF produces 100 candidates per user, which are re-ranked into top-10 lists by calibrated popularity (CP), a method that matches the shares of popular, mid-popular and long-tail movies in each list to the user's own history. BPR-MF fills 48.1\% of the top-10 slots with the 95 most popular movies, whereas these movies make up 26.7\% of the average user profile. With the trade-off weight selected on validation data ($\lam=0.8$), CP doubles the long-tail share (3.9\% to 7.7\%) and lowers popularity miscalibration by 60\%, while NDCG@10 drops by 5.5\% (6.9\% on average over five training seeds) and Recall@10 changes little. A first personalization step, a separate $\lam$ for users with low, medium and high exploration tendency, gave no gain over a single $\lam$, because calibration costs almost the same accuracy in all three groups. We also find that only 5.9\% of the long-tail movies that users watch in the test period are among their 100 candidates, which limits what any re-ranker can achieve. These findings shape the per-user extension planned for the final report.
+\end{abstract}
+
+\begin{IEEEkeywords}
+recommender systems, popularity bias, calibration, re-ranking, matrix factorization
+\end{IEEEkeywords}
+
+\section{Introduction}
+Collaborative filtering models learn from interaction logs in which a small number of items attracts most of the interactions. Models trained on such data tend to recommend these popular items even more often than their share in the data would suggest, while most of the catalog rarely appears in recommendation lists~\cite{abdollahpouri2017,klimashevskaia2024}. This popularity bias lowers the value of recommendations for users, who are shown titles they probably know already, and for item providers, whose items stay invisible. It also affects users unequally: users with many niche items in their profiles receive recommendations that represent their interests much less faithfully than users who mostly consume blockbusters~\cite{abdollahpouri2019unfair,kowald2020}.
+
+Re-ranking is a practical way to address the problem. It works on the output of an existing recommender, so it needs no retraining and can be combined with any base model. Calibrated popularity (CP)~\cite{abdollahpouri2020,abdollahpouri2021} is a recent re-ranking method that carries the idea of calibrated recommendations~\cite{steck2018} from genres over to item popularity: the re-ranked list should contain popular, mid-popular and long-tail items in roughly the same proportions as the user's profile. A single weight $\lam$ sets the balance between the relevance predicted by the base model and this calibration goal, and in prior work the same $\lam$ is used for all users.
+
+The goal of this project is to reduce popularity bias in top-10 movie recommendations without a substantial loss of accuracy, and to examine whether the trade-off improves when $\lam$ is adapted to the user. We address three research questions:
+\begin{itemize}
+\item \textbf{RQ1:} How strong is the popularity bias of BPR-MF on MovieLens-1M when compared with users' own histories?
+\item \textbf{RQ2:} How much can calibrated re-ranking reduce this bias, and at what accuracy cost?
+\item \textbf{RQ3:} Does adapting $\lam$ to users' exploration tendency (group-wise or per user) improve the trade-off over a single $\lam$?
+\end{itemize}
+
+This report describes the current stage of the project. So far we have (i)~analyzed the dataset and built a reproducible pipeline with a chronological split, popularity groups and user profiles; (ii)~trained a BPR-MF baseline that provides 100 candidates per user; (iii)~implemented CP and traced its full accuracy--calibration trade-off with a validation-based choice of $\lam$; and (iv)~evaluated a first personalization step, a group-wise $\lam$, under a controlled protocol. RQ1 and RQ2 are answered; RQ3 is answered for the group-wise variant, and the per-user variant is the main task of the remaining weeks.
+
+\section{Related Work}
+\subsection{Popularity Bias}
+Popularity bias has been studied both as a property of the data and of the algorithms that learn from it~\cite{klimashevskaia2024}. Common measures are the average popularity of the recommended items, the share of long-tail items in the lists and catalog coverage. Mitigation methods are usually grouped into pre-processing (changing the training data), in-processing (changing the learning objective) and post-processing (re-ranking a candidate list). An example of in-processing is~\cite{abdollahpouri2017}, which adds a regularization term to a learning-to-rank objective that pushes the model towards a more balanced mix of popular and long-tail items. On the post-processing side, \cite{abdollahpouri2019flairs} adapted the xQuAD diversification framework so that the amount of long-tail items in a list depends on the user's profile. A user-centered view was introduced in~\cite{abdollahpouri2019unfair}: users were divided into blockbuster-focused, diverse and niche groups according to the popularity of the items in their profiles, and niche users were found to receive the least representative recommendations. A reproduction on music data reached the same conclusion for users with low mainstreamness~\cite{kowald2020}.
+
+\subsection{Calibrated Recommendation}
+Steck~\cite{steck2018} called a list calibrated when its genres appear in the same proportions as in the user's history. He measured miscalibration with a smoothed Kullback--Leibler (KL) divergence and built calibrated lists greedily from a larger candidate set, weighting relevance against calibration with a parameter $\lam$. Kaya and Bridge~\cite{kaya2019} compared calibration with intent-aware diversification in detail. Abdollahpouri et al.~\cite{abdollahpouri2020,abdollahpouri2021} applied the idea to item popularity: items are split into head, mid and tail groups, and the popularity miscalibration of a list is the Jensen--Shannon (JS) divergence~\cite{lin1991} between the group distribution of the user's profile and that of the list. Their method, CP, re-ranks the top-100 items of a base model into lists of ten and used $\lam=0.9$ on MovieLens~\cite{abdollahpouri2021}. We use CP as our re-ranking method; the method itself is not a contribution of this project.
+
+\subsection{Personalizing the Trade-off}
+Several studies argue that the right amount of novelty or diversity differs between users. Oh et al.~\cite{oh2011} modeled each user's personal popularity tendency and recommended items that match it. Eskandanian et al.~\cite{eskandanian2017} clustered users by their tolerance for diversity and personalized the diversification level per cluster. Jugovac et al.~\cite{jugovac2017} proposed a re-ranking scheme that adjusts several quality factors of a list to individual user tendencies. CP already personalizes the target distribution, but the weight $\lam$ that decides how strongly the target is enforced is global. Our extension asks whether this weight should also depend on the user.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_data.pdf}
+\caption{Data analysis (training split). (a) Training interactions per movie in rank order, colored by popularity group. (b) Number of ratings per user. (c) Tail share of user profiles (exploration tendency); dashed lines separate the three equal-sized exploration groups.}
+\label{fig:data}
+\end{figure*}
+
+\section{Proposed Work}
+\subsection{Problem Setting}
+Let $U$ and $I$ be the sets of users and items. Every rating is treated as an implicit interaction, whatever its value. For a user $u$, a base model assigns a score $s(u,i)$ to every unseen item $i$; the $m=100$ highest-scoring items form the candidate set $C_u$, and the re-ranker chooses an ordered list $L_u\subset C_u$ of $N=10$ items.
+
+Following~\cite{abdollahpouri2021}, items are divided into three popularity groups using the training data only. Items are sorted by their number of training interactions; the head group $H$ contains the most popular items that together account for the first 20\% of the interactions, the tail group $T$ contains the least popular items that account for the last 20\%, and the mid group $M$ contains the rest. For a user $u$, $P_u(g)$ is the share of $u$'s training interactions that fall into group $g\in\{H,M,T\}$, and $Q(g\,|\,L)$ is the share of items of group $g$ in a list $L$. We call the tail share of the profile, $e_u=P_u(T)$, the \emph{exploration tendency} of user $u$.
+
+\subsection{Base Model}
+Candidates are produced by Bayesian personalized ranking with matrix factorization (BPR-MF)~\cite{rendle2009}, implemented in RecBole~\cite{zhao2021}. The model learns user and item embeddings from pairs of an observed item and a uniformly sampled unobserved item. It is trained on the training split only; validation NDCG@10 is used for early stopping and for a small hyperparameter search. When candidates are generated, items the user has already seen are excluded: training items for the validation lists, and training and validation items for the test lists.
+
+\subsection{Calibrated Popularity Re-ranking}
+CP selects the list that balances the base scores against the popularity calibration of the list~\cite{abdollahpouri2021}:
+\begin{equation}
+L_u^{*}=\mathop{\arg\max}_{L\subseteq C_u,\;|L|=N}\;(1-\lam)\sum_{i\in L}\hat{s}(u,i)\;-\;\lam\,\JS\big(P_u,\,Q(\cdot\,|\,L)\big),
+\label{eq:cp}
+\end{equation}
+where $\hat{s}(u,i)$ is the base score min--max normalized within $C_u$ and
+\begin{equation}
+\JS(P,Q)=\tfrac{1}{2}\,\mathrm{KL}(P\,\|\,R)+\tfrac{1}{2}\,\mathrm{KL}(Q\,\|\,R),\qquad R=\tfrac{1}{2}(P+Q),
+\label{eq:js}
+\end{equation}
+computed with base-2 logarithms so that $0\le\JS\le1$. With $\lam=0$ the list is the original BPR-MF top-10; with $\lam=1$ only calibration counts and the scores merely break ties. As in~\cite{steck2018,abdollahpouri2021}, \eqref{eq:cp} is solved greedily: the list is filled position by position, and each step adds the candidate that maximizes the objective of the partial list extended by that candidate.
+
+Our implementation follows~\cite{abdollahpouri2021} with three choices that are fixed in all experiments: (a)~scores are normalized per user, so that a given $\lam$ means the same balance for every user, a prerequisite for personalized weights; the normalization does not change the BPR-MF ranking; (b)~every interaction has unit weight; (c)~$P_u$ is computed from the training split, also when test lists are built. The proposal formulated calibration with the KL divergence of~\cite{steck2018}. We switched to JS, as in CP, because $\mathrm{KL}(P_u\|Q)$ is infinite whenever the list lacks a group that occurs in the profile. This is the normal situation in the first steps of the greedy construction and for every list without tail items, whereas JS is bounded and needs no smoothing.
+
+\subsection{Choice of $\lam$}
+The weight $\lam$ is selected on validation data. Because CP trades accuracy for calibration, we fix an accuracy budget: among $\lam\in\{0,0.05,\dots,1\}$ we select the largest value whose validation NDCG@10 is at most 5\% below that of $\lam=0$. Test data are used only for reporting.
+
+\subsection{First Extension: Group-wise $\lam$}
+As a first step towards per-user weights, users are split into three equal-sized groups (low, mid, high) by their exploration tendency $e_u$, and each group receives its own $\lam$. For each group a value is taken from the 0.05 grid ($21^3=9{,}261$ combinations); among the combinations that respect the 5\% validation budget, we choose the one with the lowest mean validation miscalibration. The single-$\lam$ baseline is selected with the same rule on a finer grid with step 0.01. The finer grid is needed for a fair comparison: combining three coarse values creates intermediate operating points that a single coarse $\lam$ cannot reach, and in an earlier run this artifact made the group-wise variant look 19\% better than it is. Two further checks are used. First, we compare the group-wise result with the single-$\lam$ curve at the same test NDCG@10. Second, we repeat the procedure with 20 random partitions of the users into three equal groups; if random groups do as well as exploration-based ones, a gain would come from the extra flexibility of three parameters and not from the user information.
+
+\subsection{Implementation}
+The pipeline is written in Python~3.13. BPR-MF is trained with RecBole~1.2.0 on PyTorch in about two minutes on a CPU. CP is implemented in NumPy and vectorized over users, so the lists of all 6,040 users for 21 values of $\lam$ are built in about 25 seconds. Every step has a separate check script that recomputes its results with simpler, independent code, and all main runs use the seed 2020. Code, results and reports are kept in the project's GitHub repository.
+
+\section{Experimental Results}
+\subsection{Dataset and Data Analysis}
+We use MovieLens-1M~\cite{harper2015}, which contains 1,000,209 ratings given by 6,040 users to 3,706 movies between April 2000 and February 2003 (90.5\% of them in 2000). Table~\ref{tab:data} summarizes the data. Every user has at least 20 ratings, but activity is highly skewed (Fig.~\ref{fig:data}b): the median user has 96 ratings and the most active one 2,314. Items show the usual long tail (Fig.~\ref{fig:data}a). In the training split, the 95 most popular movies (2.6\% of the movies seen in training) receive 20\% of all interactions, while the 2,554 movies of the tail group (69.9\%) share another 20\%; a head movie has at least 1,074 training interactions and a tail movie at most 191.
+
+The groups also differ in content. Action, science fiction and adventure films make up 42\%, 30\% and 22\% of the head group but only 8\%, 4\% and 6\% of the tail group, whereas horror films and documentaries are concentrated in the tail. Users differ in how much they explore (Fig.~\ref{fig:data}c): the tail share of a profile is 16.6\% on average (median 14.6\%), 194 users have no tail movie in their training data and 25 users exceed 60\%. Exploration is weakly correlated with activity (Spearman $\rho=0.21$); the median number of ratings is 75, 103 and 125 in the low, mid and high exploration groups. Finally, interactions become less mainstream over time: tail movies account for 20.0\% of training, 25.6\% of validation and 29.4\% of test interactions.
+
+\begin{table}[!t]
+\caption{MovieLens-1M after preprocessing}
+\label{tab:data}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r@{}}
+\toprule
+Users / movies / ratings & 6,040 / 3,706 / 1,000,209 \\
+Density & 4.47\% \\
+Ratings per user (min/median/mean/max) & 20 / 96 / 165.6 / 2,314 \\
+Ratings per movie (min/median/mean/max) & 1 / 123 / 269.9 / 3,428 \\
+Training / validation / test & 720,066 / 80,127 / 200,016 \\
+Movies in training (cold movies: 52) & 3,654 \\
+Head / mid / tail movies & 95 / 1,005 / 2,554 \\
+Exploration $e_u$ (mean/median/max) & 0.166 / 0.146 / 0.784 \\
+Exploration groups: cut points & 0.106, 0.192 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Protocol}
+For each user, the interactions are sorted by time; the last 20\% form the test set and the last 10\% of the remaining interactions the validation set. This mimics recommending the next movies a user will watch and avoids leakage from the future. Accuracy is measured on the top-10 lists by NDCG@10~\cite{jarvelin2002} with binary relevance, Recall@10 and Precision@10, averaged over users. Popularity bias is measured by the average training popularity of the recommended movies (ARP@10), the shares of head and tail movies among all recommended slots, and catalog coverage, the fraction of the 3,706 movies that appear in at least one list. Miscalibration is the mean of $\JS(P_u,Q(\cdot|L_u))$ over users. We compare the most-popular baseline (MostPop, the ten most popular unseen movies), BPR-MF, CP with a single $\lam$ and CP with a group-wise $\lam$. All reported results are from the test split. Paired per-user differences are tested with the Wilcoxon signed-rank test, and 95\% confidence intervals (CI) of mean differences come from 2,000 bootstrap samples of users. The test set has more items per user than the validation set (33 vs.\ 13 on average), so test scores are higher and should not be compared with validation scores.
+
+\begin{table}[!t]
+\caption{Test results on the top-10 lists. Head, Tail and Cov.\ are percentages; Miscal.\ is the mean JS divergence (lower is better).}
+\label{tab:main}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}l c c c r r r r c@{}}
+\toprule
+Method & NDCG & Recall & Prec. & ARP & Head & Tail & Cov. & Miscal. \\
+\midrule
+MostPop & 0.1101 & 0.0375 & 0.1016 & 2,201 & 99.9 & 0.0 & 3.2 & 0.545 \\
+BPR-MF & \textbf{0.1227} & \textbf{0.0585} & \textbf{0.1100} & 1,172 & 48.1 & 3.9 & 46.4 & 0.139 \\
+CP, $\lam=0.8$ & 0.1159 & 0.0582 & 0.1075 & 1,074 & 39.8 & 7.7 & 51.5 & 0.056 \\
+CP, $\lam=1$ & 0.1080 & 0.0553 & 0.0997 & 906 & 27.4 & 15.4 & 56.0 & 0.010 \\
+\midrule
+CP, $\lam=0.83$\textsuperscript{a} & 0.1152 & 0.0580 & 0.1069 & 1,059 & 38.6 & 8.4 & 52.1 & 0.048 \\
+CP, group $\lam$\textsuperscript{b} & 0.1150 & 0.0579 & 0.1067 & 1,056 & 38.7 & 8.8 & 52.5 & 0.045 \\
+\bottomrule
+\multicolumn{9}{@{}l@{}}{\scriptsize \textsuperscript{a}Single $\lam$ on the 0.01 grid. \textsuperscript{b}$\lam=0.80/0.85/0.85$ for low/mid/high exploration.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_composition.pdf}
+\caption{Share of head, mid and tail movies among all top-10 slots on the test split, compared with the average user profile (target of calibration). The right column gives the tail share.}
+\label{fig:comp}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_tradeoff.pdf}
+\caption{CP with a single $\lam\in\{0,0.05,\dots,1\}$. (a) NDCG@10 relative to $\lam=0$ against the tail share; stars mark the selected $\lam=0.8$, the largest value within the 5\% budget on validation. (b) Group shares in the test lists; dashed lines show the users' profiles (target). (c) Change relative to $\lam=0$ on the test split; the dotted line marks $\lam=0.8$.}
+\label{fig:tradeoff}
+\end{figure*}
+
+\subsection{Popularity Bias of BPR-MF (RQ1)}
+The hyperparameter search over eight configurations selected an embedding size of 128, a learning rate of 0.001 and no weight decay (validation NDCG@10 of 0.0791); training stopped after 53 epochs with the best model at epoch 42. Table~\ref{tab:main} lists the test results. BPR-MF is clearly more accurate than MostPop (NDCG@10 0.1227 vs.\ 0.1101, Recall@10 0.0585 vs.\ 0.0375), but it shares part of its preference for popular movies. Fig.~\ref{fig:comp} compares the composition of the lists with that of the users' profiles. On average 26.7\% of a profile consists of head movies and 16.6\% of tail movies, whereas the BPR-MF lists contain 48.1\% head and 3.9\% tail movies. BPR-MF thus recommends head movies 1.8 times as often as users watched them and gives tail movies less than a quarter of their share in the profiles. All users are affected, but not equally (Table~\ref{tab:groups}): users in the high exploration group have 28.9\% tail movies in their profiles and receive 9.8\%, and users in the low group receive almost none (0.2\%). In answer to RQ1, the popularity bias of BPR-MF is strong and it under-serves exactly the users who explore the most.
+
+\subsection{Calibrated Re-ranking (RQ2)}
+Fig.~\ref{fig:tradeoff} shows how CP behaves as $\lam$ grows. Calibration improves quickly while accuracy declines slowly: at $\lam=0.5$ the test NDCG@10 is 2.7\% lower, while miscalibration has already fallen by 24\%. On validation, $\lam=0.8$ is the largest value within the 5\% budget (loss of 4.4\%; $\lam=0.85$ would lose 5.3\%). On the test split this choice reduces NDCG@10 by 5.5\% and Precision@10 by 2.3\%, whereas Recall@10 is practically unchanged ($-0.5\%$, CI of the mean difference $[-0.0012, +0.0006]$). The tail share doubles from 3.9\% to 7.7\%, the head share falls from 48.1\% to 39.8\%, catalog coverage rises from 46.4\% to 51.5\% and miscalibration drops by 60\% (0.139 to 0.056). The changes in NDCG@10, Precision@10, head and tail shares and miscalibration are all significant (Wilcoxon, $p<0.001$). Since NDCG@10 falls more than Precision@10, part of the accuracy loss comes from relevant movies moving to lower positions within the top ten rather than leaving it. At $\lam=1$ the lists almost match the profiles (tail share 15.4\% vs.\ 16.6\%, miscalibration 0.010) at a cost of 12.0\% in NDCG@10.
+
+Table~\ref{tab:groups} breaks the effect down by exploration group. CP moves every group towards its own profile and more than halves its miscalibration, but the high exploration group still receives far fewer tail movies than it watched (16.8\% vs.\ 28.9\%), and the low group only 0.7\% (vs.\ 6.2\%). The candidate lists explain much of this gap. On average only 10.6\% of the 100 candidates are tail movies (2.8\% for the low and 20.6\% for the high exploration group), and 1,198 users have no tail candidate at all. Moreover, only 5.9\% of the 58,716 test interactions with tail movies appear among the candidates, compared with 56.3\% for head movies. A re-ranker can only promote what the base model retrieves, so candidate generation, not only re-ranking, limits the attainable tail exposure. In answer to RQ2, CP lowers popularity miscalibration by 60\% and doubles the tail share for a 5.5\% loss in NDCG@10, but within this accuracy budget it cannot reach the users' own tail shares.
+
+\begin{table}[!t]
+\caption{Effect of CP ($\lam=0.8$) per exploration group on the test split. Arrows show BPR-MF $\rightarrow$ CP.}
+\label{tab:groups}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Group (users) & Profile & Cand. & Tail@10 & Miscal. & NDCG@10 \\
+ & tail (\%) & tail (\%) & (\%) & & loss (\%) \\
+\midrule
+Low (2,014) & 6.2 & 2.8 & 0.2\,$\to$\,0.7 & 0.144\,$\to$\,0.062 & 5.9 \\
+Mid (2,013) & 14.8 & 8.2 & 1.8\,$\to$\,5.6 & 0.136\,$\to$\,0.061 & 5.5 \\
+High (2,013) & 28.9 & 20.6 & 9.8\,$\to$\,16.8 & 0.136\,$\to$\,0.045 & 5.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Group-wise $\lam$ (RQ3)}
+With the 5\% budget, the procedure of Section~III-E assigns $\lam=0.80$, 0.85 and 0.85 to the low, mid and high exploration groups, and the single-$\lam$ baseline on the fine grid becomes $\lam=0.83$. On the test split the two variants are nearly identical (Table~\ref{tab:main}): NDCG@10 is 0.1150 vs.\ 0.1152 and miscalibration 0.045 vs.\ 0.048. Fig.~\ref{fig:group}a places the group-wise results for budgets from 1\% to 10\% on the single-$\lam$ trade-off curve, and all of them lie on it. At the same test NDCG@10, the group-wise miscalibration differs from the single-$\lam$ curve by $-0.6\%$ for the 5\% budget and by between $-6.3\%$ and $+14.6\%$ across budgets, without a consistent sign. Random partitions of the users give a similar picture (mean $+6.5\%$, range $-6.2\%$ to $+16.5\%$ over 20 partitions). A paired test finds no difference in NDCG@10 between the two variants ($p=0.21$); the small difference in miscalibration ($p<10^{-7}$) reflects a slightly different point on the same curve rather than a better trade-off.
+
+The reason is visible in Fig.~\ref{fig:group}b: calibration costs almost the same accuracy in every exploration group (5.9\%, 5.5\% and 5.3\% of NDCG@10 at $\lam=0.8$, and about 12\% at $\lam=1$), so there is no group in which a stronger correction is cheaper. Moreover, CP is already personalized through its target $P_u$: a user with a mainstream profile is pushed only slightly towards the tail, even with a large $\lam$. Our answer to RQ3 is therefore negative for the group-wise variant. In line with the backup plan of the proposal, the single-$\lam$ trade-off curve remains our main result, and a per-user $\lam_u$ needs a different signal than the exploration tendency.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_group_lambda.pdf}
+\caption{Group-wise $\lam$. (a) Test miscalibration against test NDCG@10 for all single-$\lam$ values (line) and for the group-wise $\lam$ selected under validation budgets of 1--10\% (diamonds). (b) NDCG@10 loss relative to $\lam=0$ in each exploration group.}
+\label{fig:group}
+\end{figure}
+
+\subsection{Robustness and Limitations}
+The main results come from a single training run (seed 2020). We therefore repeated BPR-MF training, the choice of $\lam$ and the group-wise experiment with four more seeds (2021--2024), keeping the hyperparameters fixed. Over the five runs (mean $\pm$ standard deviation), BPR-MF reached an NDCG@10 of $0.1235\pm0.0016$ and filled $50.8\pm2.8\%$ of the slots with head movies and $3.4\pm0.6\%$ with tail movies, so the bias found for RQ1 is stable. The validation rule selected $\lam=0.8$ once, $0.85$ once and $0.9$ three times, so seed 2020 lies at the mild end. Across seeds, CP lowered NDCG@10 by $6.9\pm1.2\%$ (range 5.5--7.9\%), raised the tail share to $9.0\pm0.9\%$ and reduced miscalibration by $73\pm9\%$. The test loss exceeded the 5\% validation budget in every run, so a slightly stricter budget would be needed if a firm accuracy limit were required. The group-wise $\lam$ was never clearly better: at the 5\% budget its miscalibration was on average 4.9\% higher than that of the single-$\lam$ curve at the same NDCG@10 (range $-0.6\%$ to $+10.2\%$).
+
+The study uses one dataset and one base model. The 52 movies that appear only after the training period cannot be recommended and count as misses, and the base model is not retrained on the validation data before testing. Finally, the calibration target is computed from the training profile, which in this data underestimates the tail share of later interactions.
+
+\section{Conclusion and Future Work}
+We have built a complete and reproducible pipeline for popularity-calibrated re-ranking on MovieLens-1M. BPR-MF shows a strong popularity bias that hits the most exploratory users hardest (RQ1). CP with a validation-selected $\lam$ doubles the tail share and lowers miscalibration by 60\% for a 5.5\% loss in NDCG@10; over five training seeds the loss is 6.9\% and the reduction in miscalibration 73\% on average (RQ2). Separate $\lam$ values for exploration groups bring no gain, because calibration costs the same accuracy in all groups (RQ3, group-wise part).
+
+The remaining weeks focus on three tasks. \emph{Per-user $\lam_u$:} instead of the exploration tendency, we will relate $\lam_u$ to quantities whose cost or benefit differs between users, such as the user's miscalibration under BPR-MF, the number of tail movies among the user's candidates, or a $\lam$ tuned per user on validation data and shrunk towards the global value. \emph{Candidate bottleneck:} we will test larger candidate sets (e.g., 200 and 500) to measure how much more tail exposure becomes reachable, and a target computed from recent interactions to follow the drift towards the tail. \emph{Generality:} if time permits, a second dataset or LightGCN~\cite{he2020} as the base model, as foreseen in the proposal. The demo and presentation are planned for 23--30 December and the final report for 2 January.
+
+\section*{Acknowledgment}
+Parts of the code and of this text were prepared with the help of an AI assistant (Claude, Anthropic); the author reviewed them and is responsible for the content.
+
+\begin{thebibliography}{00}
+\bibitem{abdollahpouri2017} H. Abdollahpouri, R. Burke, and B. Mobasher, ``Controlling popularity bias in learning-to-rank recommendation,'' in \textit{Proc. 11th ACM Conf. Recommender Systems (RecSys)}, 2017, pp. 42--46.
+\bibitem{klimashevskaia2024} A. Klimashevskaia, D. Jannach, M. Elahi, and C. Trattner, ``A survey on popularity bias in recommender systems,'' \textit{User Modeling and User-Adapted Interaction}, 2024, doi: 10.1007/s11257-024-09406-0.
+\bibitem{abdollahpouri2019unfair} H. Abdollahpouri, M. Mansoury, R. Burke, and B. Mobasher, ``The unfairness of popularity bias in recommendation,'' in \textit{Proc. Workshop on Recommendation in Multi-stakeholder Environments (RMSE) at ACM RecSys}, CEUR-WS vol. 2440, 2019.
+\bibitem{kowald2020} D. Kowald, M. Schedl, and E. Lex, ``The unfairness of popularity bias in music recommendation: A reproducibility study,'' in \textit{Proc. 42nd European Conf. Information Retrieval (ECIR)}, LNCS 12036, 2020, pp. 35--42.
+\bibitem{abdollahpouri2020} H. Abdollahpouri, M. Mansoury, R. Burke, and B. Mobasher, ``Addressing the multistakeholder impact of popularity bias in recommendation through calibration,'' arXiv:2007.12230, 2020.
+\bibitem{abdollahpouri2021} H. Abdollahpouri, M. Mansoury, R. Burke, B. Mobasher, and E. Malthouse, ``User-centered evaluation of popularity bias in recommender systems,'' in \textit{Proc. 29th ACM Conf. User Modeling, Adaptation and Personalization (UMAP)}, 2021, pp. 119--129.
+\bibitem{steck2018} H. Steck, ``Calibrated recommendations,'' in \textit{Proc. 12th ACM Conf. Recommender Systems (RecSys)}, 2018, pp. 154--162.
+\bibitem{abdollahpouri2019flairs} H. Abdollahpouri, R. Burke, and B. Mobasher, ``Managing popularity bias in recommender systems with personalized re-ranking,'' in \textit{Proc. 32nd Int. Florida Artificial Intelligence Research Society Conf. (FLAIRS)}, 2019.
+\bibitem{kaya2019} M. Kaya and D. Bridge, ``A comparison of calibrated and intent-aware recommendations,'' in \textit{Proc. 13th ACM Conf. Recommender Systems (RecSys)}, 2019, pp. 151--159.
+\bibitem{lin1991} J. Lin, ``Divergence measures based on the Shannon entropy,'' \textit{IEEE Trans. Inf. Theory}, vol. 37, no. 1, pp. 145--151, 1991.
+\bibitem{oh2011} J. Oh, S. Park, H. Yu, M. Song, and S.-T. Park, ``Novel recommendation based on personal popularity tendency,'' in \textit{Proc. 11th IEEE Int. Conf. Data Mining (ICDM)}, 2011, pp. 507--516.
+\bibitem{eskandanian2017} F. Eskandanian, B. Mobasher, and R. Burke, ``A clustering approach for personalizing diversity in collaborative recommender systems,'' in \textit{Proc. 25th Conf. User Modeling, Adaptation and Personalization (UMAP)}, 2017, pp. 280--284.
+\bibitem{jugovac2017} M. Jugovac, D. Jannach, and L. Lerche, ``Efficient optimization of multiple recommendation quality factors according to individual user tendencies,'' \textit{Expert Syst. Appl.}, vol. 81, pp. 321--331, 2017.
+\bibitem{rendle2009} S. Rendle, C. Freudenthaler, Z. Gantner, and L. Schmidt-Thieme, ``BPR: Bayesian personalized ranking from implicit feedback,'' in \textit{Proc. 25th Conf. Uncertainty in Artificial Intelligence (UAI)}, 2009, pp. 452--461.
+\bibitem{zhao2021} W. X. Zhao \textit{et al.}, ``RecBole: Towards a unified, comprehensive and efficient framework for recommendation algorithms,'' in \textit{Proc. 30th ACM Int. Conf. Information and Knowledge Management (CIKM)}, 2021, pp. 4653--4664.
+\bibitem{harper2015} F. M. Harper and J. A. Konstan, ``The MovieLens datasets: History and context,'' \textit{ACM Trans. Interact. Intell. Syst.}, vol. 5, no. 4, Art. 19, 2015.
+\bibitem{jarvelin2002} K. J\"arvelin and J. Kek\"al\"ainen, ``Cumulated gain-based evaluation of IR techniques,'' \textit{ACM Trans. Inf. Syst.}, vol. 20, no. 4, pp. 422--446, 2002.
+\bibitem{he2020} X. He, K. Deng, X. Wang, Y. Li, Y. Zhang, and M. Wang, ``LightGCN: Simplifying and powering graph convolution network for recommendation,'' in \textit{Proc. 43rd Int. ACM SIGIR Conf.}, 2020, pp. 639--648.
+\end{thebibliography}
+
+\end{document}

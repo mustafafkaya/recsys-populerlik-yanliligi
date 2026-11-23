@@ -1,0 +1,27 @@
+ADIM 4 - Istatistik kontrolleri (test, ilk 10 oneri)
+
+1) BPR-MF (lambda=0) vs CP (lambda=0.8): ayni 6040 kullanici, eslestirilmis Wilcoxon
+   bootstrap: 2000 tekrar, kullanicilar yeniden orneklenir; GA = %95 guven araligi
+   NDCG@10                ort: 0.1227 -> 0.1159  fark -0.00678 (GA -0.00807 .. -0.00552; goreli %-5.5)  artan/azalan/esit: 1010/1983/3047  Wilcoxon p = 2.3e-39
+   Precision@10           ort: 0.1100 -> 0.1075  fark -0.00257 (GA -0.00366 .. -0.00151; goreli %-2.3)  artan/azalan/esit: 403/543/5094  Wilcoxon p = 2.4e-04
+   Recall@10              ort: 0.0585 -> 0.0582  fark -0.00031 (GA -0.00119 .. +0.00055; goreli %-0.5)  artan/azalan/esit: 403/543/5094  Wilcoxon p = 1.4e-02
+   kalibrasyon_hatasi_JS  ort: 0.1386 -> 0.0560  fark -0.08258 (GA -0.08450 .. -0.08047; goreli %-59.6)  artan/azalan/esit: 0/4904/1136  Wilcoxon p = 0.0e+00
+   pay_az_bilinen         ort: 0.0393 -> 0.0770  fark +0.03763 (GA +0.03611 .. +0.03904; goreli %+95.7)  artan/azalan/esit: 2239/102/3699  Wilcoxon p = 0.0e+00
+   pay_populer            ort: 0.4811 -> 0.3977  fark -0.08336 (GA -0.08618 .. -0.08058; goreli %-17.3)  artan/azalan/esit: 506/3479/2055  Wilcoxon p = 0.0e+00
+
+2) EnPopuler (MostPop), test:
+   NDCG@10 = 0.1101  Recall@10 = 0.0375  Precision@10 = 0.1016  kalibrasyon_hatasi_JS = 0.5453  pay_populer = 0.9990  pay_az_bilinen = 0.0000  katalog_kapsami = 0.0318
+   (Adim 2 ile ayni olmali: NDCG@10 0.1101, Recall@10 0.0375)
+
+3) Aday havuzu (ilk 100, test):
+   Adaylarda az bilinen payi: ort. 0.106, medyan 0.060; hic az bilinen adayi olmayan kullanici: 1198
+   Adaylarda populer payi: ort. 0.268
+   Testte izlenen az bilinen filmlerin kaci 100 adayin icinde: 3483 / 58716
+   test etkilesimi, grup populer   :  22657 (pay 0.113); 100 adayda yakalanan: 12755 (0.563)
+   test etkilesimi, grup orta      : 118583 (pay 0.593); 100 adayda yakalanan: 27007 (0.228)
+   test etkilesimi, grup az_bilinen:  58716 (pay 0.294); 100 adayda yakalanan: 3483 (0.059)
+   test etkilesimi, grup soguk     :     60 (pay 0.000); 100 adayda yakalanan: 0 (0.000)
+   karsilastirma - grup paylari: egitim populer=0.199, orta=0.601, az_bilinen=0.200; dogrulama populer=0.125, orta=0.619, az_bilinen=0.256, soguk=0.000
+   kesif dusuk : gecmiste az bilinen 0.062, adaylarda 0.028, CP(lambda=0.8) listesinde 0.007, lambda=1 sinirina gore bkz. Adim 3
+   kesif orta  : gecmiste az bilinen 0.148, adaylarda 0.082, CP(lambda=0.8) listesinde 0.056, lambda=1 sinirina gore bkz. Adim 3
+   kesif yuksek: gecmiste az bilinen 0.289, adaylarda 0.206, CP(lambda=0.8) listesinde 0.168, lambda=1 sinirina gore bkz. Adim 3

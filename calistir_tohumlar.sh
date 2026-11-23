@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Saglamlik kontrolu: Adim 2 (BPR-MF), Adim 3 (CP) ve Adim 5a (grup lambda) 5 farkli tohumla bastan calisir,
+# sonra hepsi tek tabloda ozetlenir (CPU'da ~20 dk). Once calistir.sh calismis olmali (veri/adim1 hazir).
+# Ayarlar (embedding 128, lr 0.001, wd 0) tohum 2020 ile secilmisti; diger tohumlarda degismez.
+set -e
+V=veri
+ORTAK_VERI="--veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv"
+for S in 2020 2021 2022 2023 2024; do
+  O=$V/tohum_$S
+  python kod/adim2_bprmf.py $ORTAK_VERI --out-dir $O/adim2 --tohum $S
+  ORTAK="--adaylar $O/adim2 $ORTAK_VERI --profiller $V/adim1/kullanici_profilleri.csv"
+  python kod/adim3_cp.py $ORTAK --out-dir $O/adim3
+  python kod/adim5a_grup_lambda.py $ORTAK --out-dir $O/adim5a
+done
+python kod/adim4_tohum_ozeti.py $V/tohum_2020 $V/tohum_2021 $V/tohum_2022 $V/tohum_2023 $V/tohum_2024 \
+    --out sonuclar/adim4/adim4_tohum_ozeti.txt

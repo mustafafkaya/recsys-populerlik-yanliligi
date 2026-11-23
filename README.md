@@ -19,7 +19,7 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 | 2 | Temel model: BPR-MF (RecBole), kullanıcı başına 100 aday | Tamam |
 | 3 | CP yeniden sıralama, tek λ, doğruluk-popülerlik eğrisi | Tamam |
 | 5a | Katkı, ilk deneme: grup bazlı λ (keşif eğilimine göre 3 grup) | Tamam: belirgin kazanç yok |
-| 4 | Ara rapor (2 Aralık) | Sıradaki |
+| 4 | Ara rapor (2 Aralık): İngilizce, IEEE, 6 sayfa + 5 tohumla sağlamlık kontrolü | Taslak hazır: [`raporlar/ara_rapor/`](raporlar/ara_rapor/) |
 | 5b | Katkı: kişisel λ_u | Planlanıyor |
 | 6 | Final rapor (2 Ocak) | — |
 
@@ -37,15 +37,20 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 - CP, %5,5 doğruluk kaybıyla az bilinen payını iki katına çıkarıyor ve kalibrasyon hatasını %60 azaltıyor.
 - Grup bazlı λ, aynı doğrulukta tek λ ile neredeyse aynı (fark %-0,6; rastgele gruplar da benzer). Nedeni: üç grubun doğruluk bedeli aynı.
   Ayrıntılar: [`sonuclar/adim5a/adim5a_ozet.txt`](sonuclar/adim5a/adim5a_ozet.txt).
+- 5 tohum (2020-2024): seçilen λ 0,8-0,9; CP'nin NDCG kaybı ort. %6,9 ± 1,2, kalibrasyon hatası düşüşü %73 ± 9;
+  grup λ hiçbir tohumda belirgin şekilde daha iyi değil. Ayrıntılar: [`sonuclar/adim4/adim4_tohum_ozeti.txt`](sonuclar/adim4/adim4_tohum_ozeti.txt).
+- Darboğaz aday listesi: testte izlenen az bilinen filmlerin sadece %5,9'u BPR-MF'in 100 adayı içinde (popülerlerde %56,3);
+  1.198 kullanıcının adaylarında hiç az bilinen film yok. Ayrıntılar: [`sonuclar/adim4/adim4_istatistik.txt`](sonuclar/adim4/adim4_istatistik.txt).
 
 ![Adım 3 eğrisi](sonuclar/adim3/adim3_egri.png)
 
 ## Klasörler
 
 ```
-kod/        adim1_veri.py, adim2_bprmf.py (+ _kontrol), adim3_cp.py (+ _kontrol), adim5a_grup_lambda.py (+ _kontrol)
+kod/        adim1_veri.py, adim2_bprmf.py (+ _kontrol), adim3_cp.py (+ _kontrol), adim5a_grup_lambda.py (+ _kontrol),
+            adim4_rapor_sekilleri.py, adim4_istatistik.py, adim4_tohum_ozeti.py
 sonuclar/   her adımın özet dosyası, grafikleri ve tabloları
-raporlar/   proje önerisi (.pdf, .tex, .md); ara ve final rapor buraya gelecek
+raporlar/   proje önerisi (.pdf, .tex, .md); ara_rapor/ (İngilizce .tex + figures/ + .pdf; Overleaf'e olduğu gibi yüklenir)
 veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
 ```
 
@@ -53,12 +58,14 @@ veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
 
 ```bash
 pip install -r gereksinimler.txt   # Python 3.13; torch/recbole sadece Adım 2 için
-bash calistir.sh                    # tüm adımlar + kontroller, CPU'da ~6-7 dk
+bash calistir.sh                    # tüm adımlar + kontroller + rapor şekilleri, CPU'da ~7-8 dk
+bash calistir_tohumlar.sh           # isteğe bağlı: 5 tohumla sağlamlık kontrolü, ~20 dk
 ```
 
 - Adım 1, MovieLens-1M'i GroupLens sitesinden kendisi indirir. Veri, lisansı gereği bu depoya konmadı.
 - Her `*_kontrol.py`, ilgili adımın sonuçlarını ayrı ve sade bir kodla baştan hesaplar.
 - Tohum 2020 ile Adım 2 aynı sonucu verir; paket sürümleri `gereksinimler.txt` dosyasında.
+- Raporlar (ara ve final) İngilizce yazılır; proje önerisi Türkçeydi.
 
 ## Kaynaklar
 

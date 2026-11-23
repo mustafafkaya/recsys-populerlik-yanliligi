@@ -1,0 +1,35 @@
+ADIM 4 - Ara rapor icin ek veri analizleri (yeni deney yok)
+Zaman araligi: 2000-04-25 - 2003-02-28; 2000 yilindaki puan payi: 0.905
+Puan dagilimi (1-5): 1: 0.056, 2: 0.108, 3: 0.261, 4: 0.349, 5: 0.226
+Egitimde film: 3654 (soguk, sadece dogrulama/testte: 52)
+Grup bazinda egitim etkilesim sayisi (min / medyan / maks):
+  populer: 1074 / 1344 / 3040
+  orta: 191 / 364 / 1072
+  az_bilinen: 1 / 38 / 191
+Kesif gruplari sinirlari (esit 3 dilim): 0.106, 0.192
+Gecmisinde hic az bilinen film olmayan kullanici: 194
+Etkinlik (kullanici basina etkilesim) ile kesif egilimi: Spearman rho = 0.212, p = 1.9e-62
+Kesif gruplarinda medyan etkilesim sayisi: dusuk=75, orta=103, yuksek=125
+Kullanici gecmisi ortalama grup paylari (hedef): populer=0.267, orta=0.567, az_bilinen=0.166
+Test NDCG@10 kaybi (%), kesif gruplarina gore (dusuk/orta/yuksek): lambda=0.8: 5.9/5.5/5.3; lambda=1: 12.2/12.2/11.8
+
+Film turleri: gruptaki filmlerin yuzde kaci bu turu tasiyor (bir film birden cok turde olabilir):
+grup         populer  orta  az_bilinen   tum
+Drama           37.9  34.5        42.2  40.0
+Comedy          37.9  35.6        29.6  31.5
+Action          42.1  24.1         8.2  13.5
+Thriller        21.1  18.7        10.7  13.2
+Romance         13.7  15.3        11.3  12.5
+Horror           3.2   7.2        10.3   9.3
+Adventure       22.1  11.7         5.5   7.7
+Sci-Fi          29.5  13.7         4.2   7.5
+Children's       6.3   7.1         6.8   6.8
+Crime            9.5   7.8         4.3   5.4
+War             10.5   5.9         2.8   3.9
+Musical          1.1   4.9         2.4   3.1
+Documentary      0.0   0.6         4.0   2.9
+Animation        4.2   5.2         1.9   2.9
+Mystery          3.2   4.8         2.1   2.8
+Fantasy          5.3   3.6         1.0   1.8
+Western          2.1   2.4         1.6   1.8
+Film-Noir        3.2   1.9         0.9   1.2

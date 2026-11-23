@@ -10,3 +10,7 @@ python kod/adim3_cp.py $ORTAK --out-dir sonuclar/adim3
 python kod/adim3_kontrol.py $V/adim2 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv $V/adim1/kullanici_profilleri.csv sonuclar/adim3
 python kod/adim5a_grup_lambda.py $ORTAK --out-dir sonuclar/adim5a
 python kod/adim5a_kontrol.py $V/adim2 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv $V/adim1/kullanici_profilleri.csv sonuclar/adim5a
+# Adim 4: ara rapor sekilleri (Ingilizce) + ek veri analizleri + istatistik kontrolleri (yeni deney yok)
+python kod/adim4_rapor_sekilleri.py --raw-dir $V/ml-1m --veri-dir $V/adim1 --sonuclar sonuclar --sekil-dir raporlar/ara_rapor/figures --out-dir sonuclar/adim4
+python kod/adim4_istatistik.py --adaylar $V/adim2 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --out-dir sonuclar/adim4
+# Tohum saglamligi (istege bagli, ~20 dk): bash calistir_tohumlar.sh
