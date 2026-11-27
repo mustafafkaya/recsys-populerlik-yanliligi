@@ -1,0 +1,69 @@
+ADIM 5b - ADAY SAYISI (5b-1) ve KISISEL lambda_u (5b-2)
+Secim (sadece dogrulama): NDCG@10 kaybi <= %5 iken ortalama JS en kucuk. Tek lambda ince izgara (0.01).
+JS_farki_% = ayni TEST NDCG@10'unda, tek lambda egrisine gore JS farki (negatif = tek lambda'dan iyi).
+
+--- 5b-1: Aday havuzu (test adaylari) ---
+yakalanan_X_% = testte izlenen X grubundaki filmlerin yuzde kaci aday listesinde (CP sadece bunlari one cekebilir)
+     adaylarda_az_bilinen_payi  az_bilinen_adayi_olmayan_kullanici  yakalanan_populer_%  yakalanan_orta_%  yakalanan_az_bilinen_%  Recall@M
+M                                                                                                                                          
+100                     0.1055                                1198              56.2961           22.7748                  5.9319    0.3338
+200                     0.1453                                 320              73.8845           38.6843                 12.8330    0.4918
+500                     0.2333                                   9              92.5233           68.1986                 33.4781    0.7318
+
+--- 5b-1: Tek lambda, aday sayisina gore (TEST, ilk 10 oneri, %5 butce) ---
+                       ayar  lambda_ort  NDCG@10  NDCG_kaybi_%  Recall@10  Precision@10  pay_populer  pay_az_bilinen  katalog_kapsami  kalibrasyon_hatasi_JS  JS_farki_%
+M   yontem                                                                                                                                                              
+100 BPR-MF         lambda=0        0.00   0.1227       -0.0000     0.0585        0.1100       0.4811          0.0393           0.4644                 0.1386         0.0
+    tek_lambda  lambda=0.83        0.83   0.1152        6.1436     0.0580        0.1069       0.3865          0.0835           0.5208                 0.0479        -0.0
+200 BPR-MF         lambda=0        0.00   0.1227       -0.0000     0.0585        0.1100       0.4811          0.0393           0.4644                 0.1386         0.0
+    tek_lambda   lambda=0.8        0.80   0.1151        6.2365     0.0578        0.1068       0.3855          0.0845           0.5213                 0.0469        -0.0
+500 BPR-MF         lambda=0        0.00   0.1227       -0.0000     0.0585        0.1100       0.4811          0.0393           0.4644                 0.1386         0.0
+    tek_lambda  lambda=0.75        0.75   0.1152        6.1218     0.0580        0.1069       0.3859          0.0843           0.5210                 0.0472        -0.0
+
+--- 5b-2: Kisisel lambda_u (TEST, %5 butce) ---
+kisisel_A: dogrulamada kisi basi secilip ortak lambda'ya cekilen lambda; formul_B: a + b * (BPR-MF sapma sirasi - 0.5)
+rastgele_*: ayni lambda_u degerleri kullanicilara rastgele dagitilinca JS_farki_% (20 deneme)
+                          ayar  lambda_ort  lambda_u_%5  lambda_u_%95  NDCG_kaybi_%  pay_az_bilinen  kalibrasyon_hatasi_JS  JS_farki_%  rastgele_ort_%  rastgele_min_%  rastgele_max_%
+M   yontem                                                                                                                                                                            
+100 tek_lambda     lambda=0.83      0.8300         0.83          0.83        6.1436          0.0835                 0.0479     -0.0000         -0.0000         -0.0000         -0.0000
+    kisisel_A    mu=5, kappa=2      0.7918         0.12          0.99        7.4384          0.1093                 0.0339     -3.2346         21.6514         10.0382         50.7582
+    formul_B      a=0.8, b=0.2      0.8000         0.71          0.89        6.3963          0.0813                 0.0463      2.7843          7.5858          3.5671         11.5502
+200 tek_lambda      lambda=0.8      0.8000         0.80          0.80        6.2365          0.0845                 0.0469     -0.0000         -0.0000         -0.0000         -0.0000
+    kisisel_A   mu=10, kappa=2      0.7623         0.10          0.99        7.4754          0.1116                 0.0339     -1.3543         31.2748         11.8225         68.5002
+    formul_B     a=0.77, b=0.2      0.7700         0.68          0.86        6.4037          0.0824                 0.0455      3.3610          7.5385          2.9756         10.9140
+500 tek_lambda     lambda=0.75      0.7500         0.75          0.75        6.1218          0.0843                 0.0472     -0.0000         -0.0000         -0.0000         -0.0000
+    kisisel_A   mu=10, kappa=2      0.7378         0.09          0.98        7.3705          0.1109                 0.0336     -4.9693         30.4395          8.6981         68.6397
+    formul_B     a=0.69, b=0.4      0.6900         0.51          0.87        6.4312          0.0828                 0.0441      2.3805          6.8762         -1.2413         15.6272
+
+Ana aday sayisi (dogrulamada en dusuk JS): M=200. Grafik ve oneri dosyasi bu M icin.
+
+--- Butce taramasi: JS_farki_% (her butcede secim dogrulamada; negatif = tek lambda'dan iyi) ---
+yontem formul_B             kisisel_A            
+M           100   200   500       100   200   500
+butce                                            
+0.01       -2.2  -8.1  -7.5       7.3   7.1  11.3
+0.02      -10.6  -8.5  -9.3       8.6   6.2   6.6
+0.03      -10.8 -10.1 -12.6      24.6  15.7  12.7
+0.04        3.3   6.6  -0.2      16.5  34.9  40.0
+0.05        2.8   3.4   2.4      -3.2  -1.4  -5.0
+0.06       -3.4  -4.2  -4.9      36.5  55.5  60.4
+0.07        8.3  -0.0  -0.0      19.3  52.9  41.8
+0.08       -0.0  -0.0  -0.0      12.1  49.9  27.5
+0.09       -0.0  -0.0  -0.0       4.8   9.2  15.3
+0.10       -0.0  -0.0  -0.0       4.0  10.3  12.0
+
+--- Ayni lambda_u'lar kullanicilara rastgele dagitilinca JS_farki_% (20 deneme ortalamasi) ---
+yontem formul_B           kisisel_A            
+M           100  200  500       100   200   500
+butce                                          
+0.01        0.0 -2.0 -2.1      -1.3  -1.5  -0.9
+0.02       -1.8 -1.7 -2.6       1.5   0.4   0.7
+0.03        0.7  0.9 -0.1       5.0   2.0   0.8
+0.04        2.7  7.0  0.2       2.3   4.8   2.2
+0.05        7.6  7.5  6.9      21.7  31.3  30.4
+0.06        4.3  3.1  0.8      19.7  24.4  22.4
+0.07        5.2 -0.0 -0.0      17.9  26.1  31.3
+0.08       -0.0 -0.0 -0.0      30.1  84.8  35.6
+0.09       -0.0 -0.0 -0.0      40.4  67.7  69.5
+0.10       -0.0 -0.0 -0.0      48.5  92.0  98.8
+Tum satirlar (secilen ayarlar, tum olculer): adim5b_sonuclar.csv

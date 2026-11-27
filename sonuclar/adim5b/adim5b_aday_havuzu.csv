@@ -1,0 +1,4 @@
+M,adaylarda_az_bilinen_payi,az_bilinen_adayi_olmayan_kullanici,yakalanan_populer_%,yakalanan_orta_%,yakalanan_az_bilinen_%,Recall@M
+100,0.1055,1198,56.29607,22.77477,5.93194,0.33377
+200,0.14531,320,73.88445,38.6843,12.83296,0.49179
+500,0.23329,9,92.52328,68.19865,33.4781,0.7318

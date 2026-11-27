@@ -19,6 +19,7 @@ Kurulum (bir kez):
 Calistirma (CPU'da ~2-3 dk):
   python adim2_bprmf.py --veri-dir ./recbole_veri --gruplar ./film_gruplari.csv
   python adim2_bprmf.py ... --arama      # kucuk ayar aramasi (dogrulama verisiyle), sonra en iyisiyle devam
+  python adim2_bprmf.py ... --aday 500   # Adim 5b: 500 aday (ilk 100'u, 100'luk calismayla ayni)
 
 Secilen ayar: embedding_size=128, learning_rate=0.001, weight_decay=0 (ayar_aramasi.csv)
 
@@ -165,6 +166,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=300)
     ap.add_argument("--tohum", type=int, default=2020)
     ap.add_argument("--arama", action="store_true", help="kucuk ayar aramasi yap")
+    ap.add_argument("--aday", type=int, default=ADAY_SAYISI, help="kullanici basina aday sayisi (Adim 5b: 500)")
     a = ap.parse_args()
     sys.argv = sys.argv[:1]                                   # RecBole bu secenekleri kendi sanmasin
     os.makedirs(a.out_dir, exist_ok=True)
@@ -225,16 +227,16 @@ def main():
     sonuc = {}
     for ad, yasak_gecmis, hedef in [("valid", tr, va), ("test", tr | va, te)]:
         yasak = yasak_gecmis | soguk[None, :]
-        idx, skor = ilk_n(puan[1:], yasak[1:], ADAY_SAYISI)        # 1: -> dolgu kullaniciyi atla
+        idx, skor = ilk_n(puan[1:], yasak[1:], a.aday)        # 1: -> dolgu kullaniciyi atla
         df = pd.DataFrame({
-            "user_id": np.repeat(kull_adi[1:], ADAY_SAYISI),
+            "user_id": np.repeat(kull_adi[1:], a.aday),
             "item_id": film_adi[idx.ravel()],
-            "sira": np.tile(np.arange(1, ADAY_SAYISI + 1), n_user - 1),
+            "sira": np.tile(np.arange(1, a.aday + 1), n_user - 1),
             "puan": np.round(skor.ravel(), 5),
         })
         df.to_csv(os.path.join(a.out_dir, f"adaylar_{ad}.csv"), index=False)
         o = olculer(idx, hedef[1:], pop, grup_no, n_katalog)
-        o[f"Recall@{ADAY_SAYISI}"] = float(
+        o[f"Recall@{a.aday}"] = float(
             (np.take_along_axis(hedef[1:], idx, 1).sum(1) / np.maximum(hedef[1:].sum(1), 1)).mean())
         # karsilastirma: herkese ayni "en populer" filmleri onermek
         pidx, _ = ilk_n(np.tile(pop.astype(float), (n_user - 1, 1)), yasak[1:], K)
@@ -254,7 +256,7 @@ def main():
         f"Kullanici gecmisi (egitim): populer={gecmis[0]:.3f} orta={gecmis[1]:.3f} "
         f"az_bilinen={gecmis[2]:.3f}  ortalama izlenme sayisi={gecmis_arp:.0f}",
         f"Katalog kapsami paydasi: {n_katalog} film. ARP = onerilen filmlerin egitimdeki ortalama izlenme sayisi.",
-        f"Recall@{ADAY_SAYISI} = yeniden siralamanin ulasabilecegi ust sinir (test filmlerinin kaci 100 adayin icinde).",
+        f"Recall@{a.aday} = yeniden siralamanin ulasabilecegi ust sinir (test filmlerinin kaci {a.aday} adayin icinde).",
     ]
 
     # ---- 4) Grafik: gecmis vs oneriler ----

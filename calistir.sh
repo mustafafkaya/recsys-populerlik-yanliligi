@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tum adimlari sirayla calistirir (CPU'da toplam ~6-7 dk). Depo kok klasorunden calistir: bash calistir.sh
+# Tum adimlari sirayla calistirir (CPU'da toplam ~10 dk). Depo kok klasorunden calistir: bash calistir.sh
 set -e
 V=veri
 python kod/adim1_veri.py --raw-dir $V/ml-1m --out-dir $V/adim1                       # veriyi indirir, boler, gruplar
@@ -13,4 +13,8 @@ python kod/adim5a_kontrol.py $V/adim2 $V/adim1/recbole_veri $V/adim1/film_grupla
 # Adim 4: ara rapor sekilleri (Ingilizce) + ek veri analizleri + istatistik kontrolleri (yeni deney yok)
 python kod/adim4_rapor_sekilleri.py --raw-dir $V/ml-1m --veri-dir $V/adim1 --sonuclar sonuclar --sekil-dir raporlar/ara_rapor/figures --out-dir sonuclar/adim4
 python kod/adim4_istatistik.py --adaylar $V/adim2 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --out-dir sonuclar/adim4
+# Adim 5b: ayni model 500 adayla (ilk 100'u Adim 2 ile ayni) + aday sayisi ve kisisel lambda_u deneyi (~3 dk)
+python kod/adim2_bprmf.py --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --out-dir $V/adim2_500 --aday 500
+python kod/adim5b_kisisel_lambda.py --adaylar $V/adim2_500 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --out-dir sonuclar/adim5b
+python kod/adim5b_kontrol.py $V/adim2_500 $V/adim2 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv $V/adim1/kullanici_profilleri.csv sonuclar/adim5b
 # Tohum saglamligi (istege bagli, ~20 dk): bash calistir_tohumlar.sh

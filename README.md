@@ -20,7 +20,7 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 | 3 | CP yeniden sıralama, tek λ, doğruluk-popülerlik eğrisi | Tamam |
 | 5a | Katkı, ilk deneme: grup bazlı λ (keşif eğilimine göre 3 grup) | Tamam: belirgin kazanç yok |
 | 4 | Ara rapor (2 Aralık): İngilizce, IEEE, 6 sayfa + 5 tohumla sağlamlık kontrolü | Taslak hazır: [`raporlar/ara_rapor/`](raporlar/ara_rapor/) |
-| 5b | Katkı: kişisel λ_u | Planlanıyor |
+| 5b | Katkı: aday sayısı (100/200/500) ve kişisel λ_u | Tamam: aday sayısı dengeyi değiştirmedi; kişisel λ_u %5 bütçede kazanç yok |
 | 6 | Final rapor (2 Ocak) | — |
 
 ## Ana sonuçlar (test, ilk 10 öneri)
@@ -41,6 +41,14 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
   grup λ hiçbir tohumda belirgin şekilde daha iyi değil. Ayrıntılar: [`sonuclar/adim4/adim4_tohum_ozeti.txt`](sonuclar/adim4/adim4_tohum_ozeti.txt).
 - Darboğaz aday listesi: testte izlenen az bilinen filmlerin sadece %5,9'u BPR-MF'in 100 adayı içinde (popülerlerde %56,3);
   1.198 kullanıcının adaylarında hiç az bilinen film yok. Ayrıntılar: [`sonuclar/adim4/adim4_istatistik.txt`](sonuclar/adim4/adim4_istatistik.txt).
+- Adım 5b, aday sayısı (5 tohum): 100 → 200 → 500 adayda, testte izlenen az bilinen filmlerin aday listesindeki payı
+  %5,7 → %12,6 → %33,4. Ama CP'nin sonucu değişmiyor: %5 bütçede az bilinen payı %9,4 / %9,4 / %9,5, doğruluk-popülerlik
+  eğrileri üst üste. Neden: CP'nin hedefi kullanıcının geçmişindeki az bilinen oranı (ort. %16,6); bu oran 100 adayla da
+  tutturulabiliyor ve CP az bilinen filmlerin en yüksek puanlılarını seçiyor, onlar zaten ilk 100'de.
+- Adım 5b, kişisel λ_u (5 tohum, aynı test doğruluğunda tek λ eğrisine göre kalibrasyon hatası farkı; eksi = daha iyi):
+  (A) doğrulamada kişi başı seçilip ortak λ'ya çekilen λ_u tek λ'dan kötü (%5 bütçede +%9 … +%15). (B) BPR-MF listesi
+  geçmişinden çok sapan kullanıcıya daha büyük λ veren formül %5 bütçede farksız (+%1 … +%2); sadece küçük bütçelerde
+  (%1-%2) %7-%11 daha iyi (5 tohumun 4-5'inde). Ayrıntılar: [`sonuclar/adim5b/`](sonuclar/adim5b/).
 
 ![Adım 3 eğrisi](sonuclar/adim3/adim3_egri.png)
 
@@ -48,7 +56,8 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 
 ```
 kod/        adim1_veri.py, adim2_bprmf.py (+ _kontrol), adim3_cp.py (+ _kontrol), adim5a_grup_lambda.py (+ _kontrol),
-            adim4_rapor_sekilleri.py, adim4_istatistik.py, adim4_tohum_ozeti.py
+            adim4_rapor_sekilleri.py, adim4_istatistik.py, adim4_tohum_ozeti.py,
+            adim5b_kisisel_lambda.py (+ _kontrol, _tohum_ozeti)
 sonuclar/   her adımın özet dosyası, grafikleri ve tabloları
 raporlar/   proje önerisi (.pdf, .tex, .md); ara_rapor/ (İngilizce .tex + figures/ + .pdf; Overleaf'e olduğu gibi yüklenir)
 veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
@@ -58,8 +67,8 @@ veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
 
 ```bash
 pip install -r gereksinimler.txt   # Python 3.13; torch/recbole sadece Adım 2 için
-bash calistir.sh                    # tüm adımlar + kontroller + rapor şekilleri, CPU'da ~7-8 dk
-bash calistir_tohumlar.sh           # isteğe bağlı: 5 tohumla sağlamlık kontrolü, ~20 dk
+bash calistir.sh                    # tüm adımlar + kontroller + rapor şekilleri, CPU'da ~10 dk
+bash calistir_tohumlar.sh           # isteğe bağlı: 5 tohumla sağlamlık kontrolü, ~40 dk
 ```
 
 - Adım 1, MovieLens-1M'i GroupLens sitesinden kendisi indirir. Veri, lisansı gereği bu depoya konmadı.

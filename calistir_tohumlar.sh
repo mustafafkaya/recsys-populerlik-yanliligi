@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Saglamlik kontrolu: Adim 2 (BPR-MF), Adim 3 (CP) ve Adim 5a (grup lambda) 5 farkli tohumla bastan calisir,
-# sonra hepsi tek tabloda ozetlenir (CPU'da ~20 dk). Once calistir.sh calismis olmali (veri/adim1 hazir).
+# Saglamlik kontrolu: Adim 2 (BPR-MF), Adim 3 (CP), Adim 5a (grup lambda) ve Adim 5b (500 aday, kisisel lambda_u)
+# 5 farkli tohumla bastan calisir, sonra tek tabloda ozetlenir (CPU'da ~40 dk). Once calistir.sh calismis olmali (veri/adim1 hazir).
 # Ayarlar (embedding 128, lr 0.001, wd 0) tohum 2020 ile secilmisti; diger tohumlarda degismez.
 set -e
 V=veri
@@ -11,6 +11,10 @@ for S in 2020 2021 2022 2023 2024; do
   ORTAK="--adaylar $O/adim2 $ORTAK_VERI --profiller $V/adim1/kullanici_profilleri.csv"
   python kod/adim3_cp.py $ORTAK --out-dir $O/adim3
   python kod/adim5a_grup_lambda.py $ORTAK --out-dir $O/adim5a
+  python kod/adim2_bprmf.py $ORTAK_VERI --out-dir $O/adim2_500 --tohum $S --aday 500
+  python kod/adim5b_kisisel_lambda.py --adaylar $O/adim2_500 $ORTAK_VERI --profiller $V/adim1/kullanici_profilleri.csv --out-dir $O/adim5b
 done
 python kod/adim4_tohum_ozeti.py $V/tohum_2020 $V/tohum_2021 $V/tohum_2022 $V/tohum_2023 $V/tohum_2024 \
     --out sonuclar/adim4/adim4_tohum_ozeti.txt
+python kod/adim5b_tohum_ozeti.py $V/tohum_2020/adim5b $V/tohum_2021/adim5b $V/tohum_2022/adim5b $V/tohum_2023/adim5b $V/tohum_2024/adim5b \
+    --out sonuclar/adim5b/adim5b_tohum_ozeti.txt
