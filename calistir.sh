@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tum adimlari sirayla calistirir (CPU'da toplam ~10 dk). Depo kok klasorunden calistir: bash calistir.sh
+# Tum adimlari sirayla calistirir (CPU'da toplam ~12 dk). Depo kok klasorunden calistir: bash calistir.sh
 set -e
 V=veri
 python kod/adim1_veri.py --raw-dir $V/ml-1m --out-dir $V/adim1                       # veriyi indirir, boler, gruplar
@@ -17,4 +17,7 @@ python kod/adim4_istatistik.py --adaylar $V/adim2 --veri-dir $V/adim1/recbole_ve
 python kod/adim2_bprmf.py --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --out-dir $V/adim2_500 --aday 500
 python kod/adim5b_kisisel_lambda.py --adaylar $V/adim2_500 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --out-dir sonuclar/adim5b
 python kod/adim5b_kontrol.py $V/adim2_500 $V/adim2 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv $V/adim1/kullanici_profilleri.csv sonuclar/adim5b
+# Adim 5c: CP hedefi tum gecmis mi, son 20 film mi? (~2 dk)
+python kod/adim5c_hedef.py --adaylar $V/adim2_500 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --out-dir sonuclar/adim5c
+python kod/adim5c_kontrol.py $V/adim2_500 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv sonuclar/adim5c
 # Tohum saglamligi (istege bagli, ~20 dk): bash calistir_tohumlar.sh

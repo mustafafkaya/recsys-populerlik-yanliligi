@@ -1,0 +1,18 @@
+ADIM 5c - CP HEDEFI: TUM GECMIS mi, SON 20 FILM mi?
+Secim (sadece dogrulama): NDCG@10 kaybi <= %5 iken kendi hedefine gore JS en kucuk. Ince izgara (0.01).
+gelecek_JS: liste ile kullanicinin test doneminde izlediklerinin grup dagilimi arasindaki fark (kucuk = iyi).
+*_farki: ayni TEST NDCG@10'unda (tum gecmis, 100 aday) egrisine gore fark. az_bilinen_farki_puan: yuzde puan (+ = daha cok);
+gelecek_JS_farki_%: yuzde (- = gelecege daha yakin).
+
+--- Hedeflerin az bilinen payi (kullanici ortalamasi) ve test donemine uzakligi ---
+tum gecmis: %16.6   son 20 film: %18.2   test doneminde gercekte: %21.9
+JS(hedef, test donemi): tum gecmis 0.0859   son 20 film 0.0990
+
+--- TEST, ilk 10 oneri, %5 butcede secilen lambda ---
+            lambda  NDCG@10  Recall@10  Precision@10  pay_populer  pay_az_bilinen  katalog_kapsami  kalibrasyon_hatasi_JS  gelecek_JS  NDCG_kaybi_%  az_bilinen_farki_puan  gelecek_JS_farki_%
+hedef  M                                                                                                                                                                                      
+BPR-MF 0      0.00   0.1227     0.0585        0.1100       0.4811          0.0393           0.4644                 0.1386      0.2459        0.0000                    NaN                 NaN
+tum    100    0.83   0.1152     0.0580        0.1069       0.3865          0.0835           0.5208                 0.0479      0.1478        6.1436                 0.0000              0.0000
+       500    0.75   0.1152     0.0580        0.1069       0.3859          0.0843           0.5210                 0.0472      0.1471        6.1218                 0.0884             -0.6269
+son20  100    0.83   0.1122     0.0574        0.1053       0.3568          0.0885           0.5305                 0.0625      0.1434        8.5455                -2.3703             23.4073
+       500    0.78   0.1112     0.0571        0.1042       0.3426          0.0959           0.5386                 0.0521      0.1359        9.4050                -2.5210             25.0665
