@@ -187,8 +187,10 @@ def main():
         # ---- 2) Butce taramasi (secim dogrulamada, sonuc testte) ----
         tablo.append({"M": M, "butce": 0.0, "yontem": "BPR-MF", "ayar": "lambda=0", **test_sonuc(np.zeros(n_u, int))[0]})
         nokta = {}
+        secilen = {}                                              # Adim 5d (bootstrap) icin kullanici bazli kayit
         for butce in BUTCELER:
             for yontem, (idx, ayar) in secimler(butce).items():
+                secilen[f"{yontem}_{butce:g}"] = idx
                 o, L = test_sonuc(idx)
                 rng = np.random.default_rng(0)
                 pn = [(ND["test"][p, r][var_t].mean(), JS["test"][p, r].mean())
@@ -201,6 +203,8 @@ def main():
                     nokta[yontem] = (idx, L)
                     if yontem == "kisisel_A":
                         rastgele_noktalar[M] = pn
+        np.savez_compressed(os.path.join(a.out_dir, f"adim5b_kullanici_M{M}.npz"), ND=ND["test"],
+                            JS=JS["test"], var=var_t, **secilen)
 
         # ---- 3) Aday havuzu (test adaylari) ----
         g = st["grup"]

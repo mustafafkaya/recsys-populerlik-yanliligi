@@ -21,3 +21,6 @@ python kod/adim5b_tohum_ozeti.py $V/tohum_2020/adim5b $V/tohum_2021/adim5b $V/to
     --out sonuclar/adim5b/adim5b_tohum_ozeti.txt
 python kod/adim5c_tohum_ozeti.py $V/tohum_2020/adim5c $V/tohum_2021/adim5c $V/tohum_2022/adim5c $V/tohum_2023/adim5c $V/tohum_2024/adim5c \
     --out sonuclar/adim5c/adim5c_tohum_ozeti.txt
+# Adim 5d: ek analizler (butce asimi, bootstrap anlamlilik, kullanici gruplari) - yeni deney yok, ~1 dk
+python kod/adim5d_ek_analizler.py --tohumlar $V/tohum_2020 $V/tohum_2021 $V/tohum_2022 $V/tohum_2023 $V/tohum_2024 \
+    --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --out-dir sonuclar/adim5d

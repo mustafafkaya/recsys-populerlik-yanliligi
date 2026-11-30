@@ -12,3 +12,4 @@ __pycache__/
 # RecBole calisma kayitlari
 log_tensorboard/
 log/
+*.npz

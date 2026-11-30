@@ -22,6 +22,7 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 | 4 | Ara rapor (2 Aralık): İngilizce, IEEE, 6 sayfa + 5 tohumla sağlamlık kontrolü | Taslak hazır: [`raporlar/ara_rapor/`](raporlar/ara_rapor/) |
 | 5b | Katkı: aday sayısı (100/200/500) ve kişisel λ_u | Tamam: aday sayısı dengeyi değiştirmedi; kişisel λ_u %5 bütçede kazanç yok |
 | 5c | CP hedefi: tüm geçmiş mi, son 20 film mi? | Tamam: son 20 film daha kötü; tüm geçmiş kalıyor |
+| 5d | Ek analizler: bütçe aşımı, anlamlılık, kullanıcı grupları | Tamam (yeni deney yok) |
 | 6 | Final rapor (2 Ocak) | — |
 
 ## Ana sonuçlar (test, ilk 10 öneri)
@@ -55,6 +56,12 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
   film az bilinen payında geleceğe daha yakın (%18,2 vs %16,6; testte %21,9) ama daha gürültülü; kullanıcı bazında tüm
   geçmiş geleceği daha iyi tahmin ediyor (JS 0,086 vs 0,099). 500 aday burada da fark yaratmadı.
   Ayrıntılar: [`sonuclar/adim5c/`](sonuclar/adim5c/).
+- Adım 5d, ek analizler (5 tohum): (1) Doğrulamada %5 bütçe testte ~%7,2 kayıp veriyor; testte her tohumda ≤%5 için
+  doğrulama bütçesi ≤%2 olmalı. (2) Bootstrap: formül λ_u'nun (B) %1 bütçedeki kazancı 5 tohumun 3-4'ünde anlamlı, %3 ve
+  üstünde hiçbirinde değil; kişisel λ_u (A) hiçbir yerde anlamlı iyi değil, çoğu tohumda anlamlı kötü. (3) CP her
+  kullanıcı grubunda geçmişe uyumu %72-80, geleceğe uyumu %45-55 iyileştiriyor; doğruluk bedeli az aktif kullanıcıda
+  %1,6, çok aktifte %9,4. Listesinde en az bir az bilinen film olan kullanıcı %13-21'den %51-78'e çıkıyor.
+  Ayrıntılar: [`sonuclar/adim5d/`](sonuclar/adim5d/).
 
 ![Adım 3 eğrisi](sonuclar/adim3/adim3_egri.png)
 
@@ -63,7 +70,7 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 ```
 kod/        adim1_veri.py, adim2_bprmf.py (+ _kontrol), adim3_cp.py (+ _kontrol), adim5a_grup_lambda.py (+ _kontrol),
             adim4_rapor_sekilleri.py, adim4_istatistik.py, adim4_tohum_ozeti.py,
-            adim5b_kisisel_lambda.py (+ _kontrol, _tohum_ozeti), adim5c_hedef.py (+ _kontrol, _tohum_ozeti)
+            adim5b_kisisel_lambda.py (+ _kontrol, _tohum_ozeti), adim5c_hedef.py (+ _kontrol, _tohum_ozeti), adim5d_ek_analizler.py
 sonuclar/   her adımın özet dosyası, grafikleri ve tabloları
 raporlar/   proje önerisi (.pdf, .tex, .md); ara_rapor/ (İngilizce .tex + figures/ + .pdf; Overleaf'e olduğu gibi yüklenir)
 veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
