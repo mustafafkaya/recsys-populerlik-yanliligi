@@ -19,11 +19,11 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 | 2 | Temel model: BPR-MF (RecBole), kullanıcı başına 100 aday | Tamam |
 | 3 | CP yeniden sıralama, tek λ, doğruluk-popülerlik eğrisi | Tamam |
 | 5a | Katkı, ilk deneme: grup bazlı λ (keşif eğilimine göre 3 grup) | Tamam: belirgin kazanç yok |
-| 4 | Ara rapor (2 Aralık): İngilizce, IEEE, 6 sayfa + 5 tohumla sağlamlık kontrolü | Taslak hazır: [`raporlar/ara_rapor/`](raporlar/ara_rapor/) |
+| 4 | Ara rapor taslağı: İngilizce, IEEE, 6 sayfa + 5 tohumla sağlamlık kontrolü | Teslimi istenmedi; final raporun iskeleti: [`raporlar/ara_rapor/`](raporlar/ara_rapor/) |
 | 5b | Katkı: aday sayısı (100/200/500) ve kişisel λ_u | Tamam: aday sayısı dengeyi değiştirmedi; kişisel λ_u %5 bütçede kazanç yok |
 | 5c | CP hedefi: tüm geçmiş mi, son 20 film mi? | Tamam: son 20 film daha kötü; tüm geçmiş kalıyor |
 | 5d | Ek analizler: bütçe aşımı, anlamlılık, kullanıcı grupları | Tamam (yeni deney yok) |
-| 6 | Final rapor (2 Ocak) | — |
+| 6 | Final: demo ve sunum (23 Aralık), final rapor (2 Ocak) | Sürüyor: demo verisi hazır ([`demo/`](demo/)) |
 
 ## Ana sonuçlar (test, ilk 10 öneri)
 
@@ -70,7 +70,9 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 ```
 kod/        adim1_veri.py, adim2_bprmf.py (+ _kontrol), adim3_cp.py (+ _kontrol), adim5a_grup_lambda.py (+ _kontrol),
             adim4_rapor_sekilleri.py, adim4_istatistik.py, adim4_tohum_ozeti.py,
-            adim5b_kisisel_lambda.py (+ _kontrol, _tohum_ozeti), adim5c_hedef.py (+ _kontrol, _tohum_ozeti), adim5d_ek_analizler.py
+            adim5b_kisisel_lambda.py (+ _kontrol, _tohum_ozeti), adim5c_hedef.py (+ _kontrol, _tohum_ozeti), adim5d_ek_analizler.py,
+            adim6_demo_verisi.py (demo için önceden hesaplanan listeler)
+demo/       demo_verisi.js: 18 örnek kullanıcı için her λ'daki BPR-MF ve CP listeleri (Adım 3'ün sonuçlarıyla birebir kontrol edilir)
 sonuclar/   her adımın özet dosyası, grafikleri ve tabloları
 raporlar/   proje önerisi (.pdf, .tex, .md); ara_rapor/ (İngilizce .tex + figures/ + .pdf; Overleaf'e olduğu gibi yüklenir)
 veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
@@ -85,6 +87,7 @@ bash calistir_tohumlar.sh           # isteğe bağlı: 5 tohumla sağlamlık kon
 ```
 
 - Adım 1, MovieLens-1M'i GroupLens sitesinden kendisi indirir. Veri, lisansı gereği bu depoya konmadı.
+  `demo/demo_verisi.js` sadece 18 örnek kullanıcının özetini, son izlediği 6 filmin adını ve önerilen filmleri içerir.
 - Her `*_kontrol.py`, ilgili adımın sonuçlarını ayrı ve sade bir kodla baştan hesaplar.
 - Tohum 2020 ile Adım 2 aynı sonucu verir; paket sürümleri `gereksinimler.txt` dosyasında.
 - Raporlar (ara ve final) İngilizce yazılır; proje önerisi Türkçeydi.

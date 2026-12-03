@@ -20,4 +20,6 @@ python kod/adim5b_kontrol.py $V/adim2_500 $V/adim2 $V/adim1/recbole_veri $V/adim
 # Adim 5c: CP hedefi tum gecmis mi, son 20 film mi? (~2 dk)
 python kod/adim5c_hedef.py --adaylar $V/adim2_500 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --out-dir sonuclar/adim5c
 python kod/adim5c_kontrol.py $V/adim2_500 $V/adim1/recbole_veri $V/adim1/film_gruplari.csv sonuclar/adim5c
+# Adim 6: demo verisi - 18 ornek kullanici icin her lambda'daki listeler, Adim 3 tablosuyla kontrol (~15 sn)
+python kod/adim6_demo_verisi.py --adaylar $V/adim2 --veri-dir $V/adim1/recbole_veri --gruplar $V/adim1/film_gruplari.csv --profiller $V/adim1/kullanici_profilleri.csv --filmler $V/ml-1m/movies.dat --tarama sonuclar/adim3/adim3_lambda_tarama.csv --cikti demo/demo_verisi.js --ozet-dir sonuclar/adim6
 # Tohum saglamligi (istege bagli, ~20 dk): bash calistir_tohumlar.sh

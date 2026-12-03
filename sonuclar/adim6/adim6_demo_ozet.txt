@@ -1,0 +1,29 @@
+ADIM 6 - Demo verisi (onceden hesaplanmis listeler)
+Kontrol: 21 lambda x 6040 kullanici, 8 olcu Adim 3 tablosuyla ayni (fark < 1e-4).
+Secilen lambda (Adim 3, sadece dogrulama) = 0.8
+Test, tum kullanicilar: NDCG@10 0.1227 -> 0.1159, az bilinen payi 0.039 -> 0.077, JS 0.139 -> 0.056
+
+Secime uygun kullanici: 1106 / 6040 (lambda=0.8'de >= 2 film degisiyor: 1971, listelerde >= 1 isabet: 3378)
+Ornek kullanicilar (18; 3 kesif x 3 etkinlik dilimi, dilim basina 2, tohum 2020):
+   2430  kesif=dusuk  etkinlik=az   gecmis=  31 film  az bilinen payi=0.10  degisen film=2  isabet BPR/CP=2/1
+    122  kesif=dusuk  etkinlik=az   gecmis=  41 film  az bilinen payi=0.00  degisen film=3  isabet BPR/CP=3/3
+   3419  kesif=dusuk  etkinlik=orta gecmis=  86 film  az bilinen payi=0.07  degisen film=4  isabet BPR/CP=0/1
+   4368  kesif=dusuk  etkinlik=orta gecmis=  94 film  az bilinen payi=0.04  degisen film=2  isabet BPR/CP=1/2
+   1084  kesif=dusuk  etkinlik=cok  gecmis= 130 film  az bilinen payi=0.06  degisen film=3  isabet BPR/CP=4/2
+   4060  kesif=dusuk  etkinlik=cok  gecmis= 184 film  az bilinen payi=0.05  degisen film=2  isabet BPR/CP=2/2
+   2613  kesif=orta   etkinlik=az   gecmis=  16 film  az bilinen payi=0.19  degisen film=2  isabet BPR/CP=2/2
+   3738  kesif=orta   etkinlik=az   gecmis=  23 film  az bilinen payi=0.13  degisen film=3  isabet BPR/CP=2/2
+   3066  kesif=orta   etkinlik=orta gecmis=  65 film  az bilinen payi=0.14  degisen film=2  isabet BPR/CP=1/1
+   2852  kesif=orta   etkinlik=orta gecmis=  97 film  az bilinen payi=0.16  degisen film=2  isabet BPR/CP=1/1
+   3195  kesif=orta   etkinlik=cok  gecmis= 139 film  az bilinen payi=0.11  degisen film=2  isabet BPR/CP=1/1
+   5621  kesif=orta   etkinlik=cok  gecmis= 344 film  az bilinen payi=0.19  degisen film=2  isabet BPR/CP=9/8
+   5247  kesif=yuksek etkinlik=az   gecmis=  22 film  az bilinen payi=0.23  degisen film=2  isabet BPR/CP=1/1
+   2329  kesif=yuksek etkinlik=az   gecmis=  29 film  az bilinen payi=0.34  degisen film=2  isabet BPR/CP=0/1
+    704  kesif=yuksek etkinlik=orta gecmis=  53 film  az bilinen payi=0.26  degisen film=2  isabet BPR/CP=2/1
+   4813  kesif=yuksek etkinlik=orta gecmis=  75 film  az bilinen payi=0.21  degisen film=2  isabet BPR/CP=2/1
+   3771  kesif=yuksek etkinlik=cok  gecmis= 338 film  az bilinen payi=0.44  degisen film=2  isabet BPR/CP=0/1
+    934  kesif=yuksek etkinlik=cok  gecmis= 358 film  az bilinen payi=0.35  degisen film=2  isabet BPR/CP=1/1
+
+Ornekler ortalamasi (lambda=0 -> 0.8): az bilinen payi 0.067 -> 0.089, degisen film ort. 2.3
+Tum kullanicilarda degisen film ortalamasi (lambda=0.8): 1.22
+Cikti: demo/demo_verisi.js (64 KB)
