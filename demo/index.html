@@ -133,6 +133,8 @@ li.drop{opacity:.5}
 .sbar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--line)}
 .sbar i{display:block;font:700 12px/22px "Red Hat Text",sans-serif;color:#fff;text-align:center;font-style:normal;transition:width .35s;white-space:nowrap;overflow:hidden}
 .sbar .g0{background:var(--c0)}.sbar .g1{background:var(--c1)}.sbar .g2{background:var(--c2)}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mut);margin:0 0 8px}
+.lg span{white-space:nowrap}
 .comp .v{font-weight:700;color:var(--acc);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kf{display:grid;gap:6px}
 .kf div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--bg);border-radius:8px;padding:8px 12px}
@@ -145,7 +147,7 @@ li.drop{opacity:.5}
 </style>
     <aside class="side" aria-labelledby="uh">
       <div class="full"><h2 id="uh"></h2><div class="tags" id="utags"></div></div>
-      <div class="full"><h3 data-t="compH">Grup payları: geçmiş ve listeler</h3><div class="comp" id="comp"></div></div>
+      <div class="full"><h3 data-t="compH">Grup payları: geçmiş ve listeler</h3><p class="lg" id="lg"></p><div class="comp" id="comp"></div></div>
       <div class="kf full" id="ukf"></div>
       <div><h3 data-t="recent">Son izledikleri (eğitim)</h3><ul class="rec" id="rec"></ul></div>
     </aside>
@@ -213,7 +215,7 @@ const T = {
     legend:"Satırdaki renk filmin grubunu gösterir: gri popüler, mavi orta, pembe az bilinen. “✓ izledi”: kullanıcı bu filmi test döneminde gerçekten izledi. Çizgiler aynı filmi bağlar; kesikli çizgi listeden çıkan filmdir.",
     g:["popüler","orta","az bilinen"], views:"{n} izlenme", hit:"✓ izledi", hitT:"Test döneminde gerçekten izledi", nw:"yeni",
     uh:"Kullanıcı {u}", kes:["Keşif eğilimi düşük","Keşif eğilimi orta","Keşif eğilimi yüksek"], etk:["Az aktif","Orta aktif","Çok aktif"],
-    films:"{n} film (eğitim)", test:"testte {n} film", compH:"Grup payları: geçmiş ve listeler", hist:"Geçmişi", tailShare:"az bilinen",
+    films:"{n} film (eğitim)", test:"testte {n} film", compH:"Grup payları: geçmiş ve listeler", lgR:"sağdaki sayı = az bilinen payı", hist:"Geçmişi", tailShare:"az bilinen",
     kTail:"Az bilinen film (10'da)", kJS:"Kalibrasyon hatası (JS) ↓", kHit:"Testte izlenen (10'da)",
     recent:"Son izledikleri (eğitim)", optg:["Keşif eğilimi düşük","Keşif eğilimi orta","Keşif eğilimi yüksek"],
     gh:"Tüm {n} kullanıcıda λ = {l}: az bilinen payı {a} → {b}, NDCG@10 {c}",
@@ -233,7 +235,7 @@ const T = {
     legend:"Row colour shows the movie's group: grey head, blue mid, pink tail. “✓ watched”: the user really watched this movie in the test period. Lines join the same movie; a dashed line is a movie that left the list.",
     g:["head","mid","tail"], views:"{n} views", hit:"✓ watched", hitT:"Watched in the test period", nw:"new",
     uh:"User {u}", kes:["Low exploration","Medium exploration","High exploration"], etk:["Light user","Medium user","Heavy user"],
-    films:"{n} movies (train)", test:"{n} movies in test", compH:"Group shares: history and lists", hist:"History", tailShare:"tail",
+    films:"{n} movies (train)", test:"{n} movies in test", compH:"Group shares: history and lists", lgR:"number on the right = tail share", hist:"History", tailShare:"tail",
     kTail:"Tail movies (of 10)", kJS:"Miscalibration (JS) ↓", kHit:"Watched in test (of 10)",
     recent:"Last watched (train)", optg:["Low exploration","Medium exploration","High exploration"],
     gh:"All {n} users at λ = {l}: tail share {a} → {b}, NDCG@10 {c}",
@@ -333,6 +335,7 @@ if (!D) {
     $("#utags").innerHTML = [t("kes")[o.kesif], t("etk")[o.etkinlik], f(t("films"), {n: nf(o.gecmis_film, 0)}), f(t("test"), {n: nf(o.testte_film, 0)})]
       .map(x => `<span>${esc(x)}</span>`).join("");
     const pb = cnt(o, b).map(v => v / D.k), pcp = cnt(o, c).map(v => v / D.k);
+    $("#lg").innerHTML = [0, 1, 2].map(g => `<span><i class="dot g${g}"></i>${esc(t("g")[g])}</span>`).join("") + `<span>${esc(t("lgR"))}</span>`;
     $("#comp").innerHTML = [[t("hist"), o.gecmis_pay], ["BPR-MF", pb], ["CP " + lamS(li), pcp]]
       .map(([n, p]) => `<span>${esc(n)}</span><div class="sbar">${bar(p)}</div><span class="v">${esc(pc(p[2], 0))}</span>`).join("");
     const kf = [[t("kTail"), cnt(o, b)[2], cnt(o, c)[2], 0], [t("kJS"), o.js[0], o.js[li], 2], [t("kHit"), hits(o, b), hits(o, c), 0]];
