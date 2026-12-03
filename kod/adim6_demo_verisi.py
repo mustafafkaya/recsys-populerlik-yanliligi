@@ -106,7 +106,9 @@ def main():
         for c in olcu_adlari:
             assert abs(o[c] - t3.loc[lam, c]) < 1e-4, f"lambda={lam} {c}: {o[c]:.5f} != Adim 3 {t3.loc[lam, c]:.5f}"
         listeler[lam], js_u[lam], ndcg_u[lam] = liste, j_u, n_u
-        genel.append({"lambda": float(lam), **{c: round(float(o[c]), 5) for c in olcu_adlari}})
+        degisen = K - (np.sort(liste, 1)[:, :, None] == np.sort(listeler[0.0], 1)[:, None, :]).any(2).sum(1)
+        genel.append({"lambda": float(lam), **{c: round(float(o[c]), 6) for c in olcu_adlari},
+                      "degisen_film": round(float(degisen.mean()), 3)})   # BPR-MF listesinde olmayan film sayisi
 
     # --- 2) ornek kullanici secimi ---
     n_gecmis = tr.groupby("u").size().reindex(kullanicilar).values

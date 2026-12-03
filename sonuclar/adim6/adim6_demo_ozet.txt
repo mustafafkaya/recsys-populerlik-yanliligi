@@ -26,4 +26,4 @@ Ornek kullanicilar (18; 3 kesif x 3 etkinlik dilimi, dilim basina 2, tohum 2020)
 
 Ornekler ortalamasi (lambda=0 -> 0.8): az bilinen payi 0.067 -> 0.089, degisen film ort. 2.3
 Tum kullanicilarda degisen film ortalamasi (lambda=0.8): 1.22
-Cikti: demo/demo_verisi.js (64 KB)
+Cikti: demo/demo_verisi.js (65 KB)

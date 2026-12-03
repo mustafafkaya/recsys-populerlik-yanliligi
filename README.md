@@ -23,7 +23,7 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 | 5b | Katkı: aday sayısı (100/200/500) ve kişisel λ_u | Tamam: aday sayısı dengeyi değiştirmedi; kişisel λ_u %5 bütçede kazanç yok |
 | 5c | CP hedefi: tüm geçmiş mi, son 20 film mi? | Tamam: son 20 film daha kötü; tüm geçmiş kalıyor |
 | 5d | Ek analizler: bütçe aşımı, anlamlılık, kullanıcı grupları | Tamam (yeni deney yok) |
-| 6 | Final: demo ve sunum (23 Aralık), final rapor (2 Ocak) | Sürüyor: demo verisi hazır ([`demo/`](demo/)) |
+| 6 | Final: demo ve sunum (23 Aralık), final rapor (2 Ocak) | Sürüyor: demo sayfası hazır ([`demo/`](demo/)) |
 
 ## Ana sonuçlar (test, ilk 10 öneri)
 
@@ -72,7 +72,8 @@ kod/        adim1_veri.py, adim2_bprmf.py (+ _kontrol), adim3_cp.py (+ _kontrol)
             adim4_rapor_sekilleri.py, adim4_istatistik.py, adim4_tohum_ozeti.py,
             adim5b_kisisel_lambda.py (+ _kontrol, _tohum_ozeti), adim5c_hedef.py (+ _kontrol, _tohum_ozeti), adim5d_ek_analizler.py,
             adim6_demo_verisi.py (demo için önceden hesaplanan listeler)
-demo/       demo_verisi.js: 18 örnek kullanıcı için her λ'daki BPR-MF ve CP listeleri (Adım 3'ün sonuçlarıyla birebir kontrol edilir)
+demo/       index.html (etkileşimli demo sayfası) + demo_verisi.js: 18 örnek kullanıcı için her λ'daki BPR-MF ve CP listeleri
+            (Adım 3'ün sonuçlarıyla birebir kontrol edilir)
 sonuclar/   her adımın özet dosyası, grafikleri ve tabloları
 raporlar/   proje önerisi (.pdf, .tex, .md); ara_rapor/ (İngilizce .tex + figures/ + .pdf; Overleaf'e olduğu gibi yüklenir)
 veri/       (git'e girmez) Adım 1'in indirdiği MovieLens-1M ve ara dosyalar
@@ -88,6 +89,9 @@ bash calistir_tohumlar.sh           # isteğe bağlı: 5 tohumla sağlamlık kon
 
 - Adım 1, MovieLens-1M'i GroupLens sitesinden kendisi indirir. Veri, lisansı gereği bu depoya konmadı.
   `demo/demo_verisi.js` sadece 18 örnek kullanıcının özetini, son izlediği 6 filmin adını ve önerilen filmleri içerir.
+- **Demo:** `demo/index.html` dosyasını tarayıcıda açın (çift tıklamak yeterli, sunucu gerekmez). Kullanıcı seçilir,
+  λ kaydırılır; BPR-MF ve CP listeleri yan yana, altta tüm kullanıcılar için doğruluk-popülerlik eğrisi. TR/EN düğmesi var;
+  klavyede ← → λ'yı, ↑ ↓ kullanıcıyı değiştirir. Veri dosyası `kod/adim6_demo_verisi.py` ile yeniden üretilir.
 - Her `*_kontrol.py`, ilgili adımın sonuçlarını ayrı ve sade bir kodla baştan hesaplar.
 - Tohum 2020 ile Adım 2 aynı sonucu verir; paket sürümleri `gereksinimler.txt` dosyasında.
 - Raporlar (ara ve final) İngilizce yazılır; proje önerisi Türkçeydi.

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popülerlik Yanlılığı Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research demo shown on a classroom projector, then shared as part of the code submission
+   IDEA a lab poster: two ranked lists side by side, like a before/after table in a paper figure
+   PICTURE the BPR-MF list and the CP list with lines showing which film moved, left or entered
+   COLOUR white panels under an oxford-blue band; grey = popular, blue = mid, magenta = long tail (the result)
+   TYPE Red Hat Display 700 for titles and figures, Red Hat Text for everything else
+   LAYOUT band with title and controls; lists (2/3) beside the user card (1/3); whole-dataset chart below; stacks under 1000px and 640px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1226);--ink:light-dark(#10162b,#e8ecf6);--mut:light-dark(#596277,#9ba6be);--line:light-dark(#e1e5ee,#24304d);--panel:light-dark(#f3f5fa,#111b36);--band:light-dark(#0b1f4b,#070f26);--acc:light-dark(#e0115f,#ff4d8d);--tint:light-dark(#fdeef4,#2a1430);--c0:light-dark(#8b95a8,#8f9ab0);--c1:light-dark(#3c6fd1,#6d9bf0);--c2:var(--acc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,3.2vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top .wrap{display:grid;gap:18px}
+.hd{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,3.6vw,44px);max-width:22ch}
+.lead{margin:0;max-width:68ch;color:#c9d3ea;font-size:17px}
+.lang{display:flex;border:1px solid #3a4f83;border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;padding:8px 14px;min-height:40px;cursor:pointer;color:#c9d3ea}
+.lang button[aria-pressed=true]{background:#fff;color:#0b1f4b;font-weight:700}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 28px;align-items:end}
+.ctl label{display:block;font-size:14px;color:#c9d3ea;margin-bottom:6px}
+.ctl select{width:100%;min-height:48px;padding:8px 12px;border-radius:8px;border:1px solid #3a4f83;background:#102a63;color:#fff;font-size:16px}
+.lrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lval{font-size:clamp(34px,4vw,48px);min-width:3.4ch;font-variant-numeric:tabular-nums}
+.ltag{font-size:13px;background:var(--acc);color:#fff;border-radius:99px;padding:3px 10px;visibility:hidden}
+.slid{position:relative;flex:1 1 260px;padding-bottom:20px}
+.slid input{width:100%;height:44px;accent-color:#ff4d8d;cursor:pointer;margin:0}
+.tick{position:absolute;bottom:0;font-size:13px;color:#c9d3ea;transform:translateX(-50%);white-space:nowrap}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pre button{background:none;border:1px solid #3a4f83;color:#fff;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+.pre button:hover{background:#102a63}
+.pre .play{background:var(--acc);border-color:var(--acc);font-weight:700}
+.kb{font-size:13px;color:#9fb0d6;margin:0}
+@media(max-width:860px){.ctl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="hd">
+      <h1 data-t="title">Popülerlik yanlılığı: BPR‑MF ve CP yan yana</h1>
+      <div class="lang" role="group" aria-label="Dil / Language">
+        <button id="tr" aria-pressed="true">TR</button><button id="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <p class="lead" data-t="lead">Bir kullanıcı seçip λ'yı kaydırın. λ = 0 modelin kendi listesidir. λ büyüdükçe CP, listeyi kullanıcının geçmişindeki popüler / orta / az bilinen film dengesine yaklaştırır.</p>
+    <div class="ctl">
+      <div><label for="user" data-t="user">Kullanıcı</label><select id="user"></select></div>
+      <div>
+        <label for="lam" data-t="lamLabel">λ (kalibrasyon ağırlığı)</label>
+        <div class="lrow">
+          <span class="lval big" id="lval">0,80</span><span class="ltag" id="ltag" data-t="chosen">seçilen</span>
+          <div class="slid"><input id="lam" type="range" min="0" max="20" step="1" value="16" aria-describedby="lval"><span class="tick" style="left:11px">0</span><span class="tick" style="left:calc(11px + (100% - 22px)*.8)">0,8 ★</span><span class="tick" style="left:calc(100% - 11px)">1</span></div>
+        </div>
+        <div class="pre">
+          <button data-l="0" data-t="p0">BPR-MF (0)</button><button data-l="16" data-t="p1">Seçilen (0,8)</button><button data-l="20" data-t="p2">Sadece kalibrasyon (1)</button><button class="play" id="play" data-t="play">▶ Oynat</button>
+        </div>
+      </div>
+    </div>
+    <p class="kb" data-t="keys">Klavye: ← → λ, ↑ ↓ kullanıcı</p>
+  </div>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px;align-items:start}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)}
+.lh{padding:0 0 10px;border-bottom:2px solid var(--ink);margin-bottom:6px}
+.lh h2{font-size:22px}
+.lh p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.lh.cp{border-color:var(--acc)}
+.gut{position:relative}
+.gut svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ln{fill:none;stroke-width:2.2;opacity:.75}
+.ln.g0{stroke:var(--c0)}.ln.g1{stroke:var(--c1)}.ln.g2{stroke:var(--c2);stroke-width:3;opacity:1}
+.ln.out{stroke-dasharray:3 4;opacity:.55}
+.end{fill:var(--bg);stroke:var(--mut);stroke-width:1.5}
+.st{stroke:var(--bg);stroke-width:2}.st.g0{fill:var(--c0)}.st.g1{fill:var(--c1)}.st.g2{fill:var(--c2)}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;height:60px;padding:0 6px;border-bottom:1px solid var(--line);transition:background .3s}
+li.g2{background:var(--tint)}
+li.drop{opacity:.5}
+.rk{font:700 18px/1 "Red Hat Display",sans-serif;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.tx b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx b span{font-weight:400;color:var(--mut)}
+.tx small{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.dot.g0{background:var(--c0)}.dot.g1{background:var(--c1)}.dot.g2{background:var(--c2)}
+.bd{display:flex;gap:4px;align-items:center}
+.bd em{font-style:normal;font-size:13px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.ok{border:1.5px solid var(--ink)}
+.mv{color:var(--mut)}
+.nw{background:var(--acc);color:#fff}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+@media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.gut{display:none}.pair>div:last-child{margin-top:22px}}
+</style>
+<main class="band">
+  <div class="wrap stage">
+    <section aria-labelledby="hl">
+      <div class="pair" id="pair">
+        <div><div class="lh"><h2 id="hl" data-t="lh">BPR-MF: modelin listesi</h2><p data-t="lsub">λ = 0, puana göre ilk 10</p></div><ol id="bpr"></ol></div>
+        <div class="gut" aria-hidden="true"><div class="lh" style="border-color:transparent"><h2>&nbsp;</h2><p>&nbsp;</p></div><svg id="links"></svg></div>
+        <div><div class="lh cp"><h2 data-t="rh">CP: yeniden sıralanmış</h2><p id="rsub"></p></div><ol id="cp"></ol></div>
+      </div>
+      <p class="note" data-t="legend">Satırdaki renk filmin grubunu gösterir: gri popüler, mavi orta, pembe az bilinen. “✓ izledi”: kullanıcı bu filmi test döneminde gerçekten izledi. Çizgiler aynı filmi bağlar; kesikli çizgi listeden çıkan filmdir.</p>
+    </section>
+
+<style>
+.side{display:grid;gap:18px;background:var(--panel);border-radius:12px;padding:20px}
+.side h2{font-size:24px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tags span{font-size:13px;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:3px 10px}
+.comp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px}
+.sbar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--line)}
+.sbar i{display:block;font:700 12px/22px "Red Hat Text",sans-serif;color:#fff;text-align:center;font-style:normal;transition:width .35s;white-space:nowrap;overflow:hidden}
+.sbar .g0{background:var(--c0)}.sbar .g1{background:var(--c1)}.sbar .g2{background:var(--c2)}
+.comp .v{font-weight:700;color:var(--acc);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kf{display:grid;gap:6px}
+.kf div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--bg);border-radius:8px;padding:8px 12px}
+.kf span{font-size:14px;color:var(--mut)}
+.kf b{font:700 22px/1.2 "Red Hat Display",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rec{margin:0;padding:0;list-style:none;font-size:14px}
+.rec li{display:block;height:auto;padding:5px 0;border-bottom:1px solid var(--line);background:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side h3{font-size:15px;margin:0 0 4px}
+@media(max-width:1000px) and (min-width:641px){.rec{columns:2;column-gap:24px}}
+</style>
+    <aside class="side" aria-labelledby="uh">
+      <div class="full"><h2 id="uh"></h2><div class="tags" id="utags"></div></div>
+      <div class="full"><h3 data-t="compH">Grup payları: geçmiş ve listeler</h3><div class="comp" id="comp"></div></div>
+      <div class="kf full" id="ukf"></div>
+      <div><h3 data-t="recent">Son izledikleri (eğitim)</h3><ul class="rec" id="rec"></ul></div>
+    </aside>
+  </div>
+</main>
+
+<style>
+.gl{background:var(--panel)}
+.gl .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.gl h2{font-size:clamp(24px,2.6vw,32px);grid-column:1/-1}
+.gl .sub{grid-column:1/-1;margin:-14px 0 0;color:var(--mut);max-width:80ch}
+.fig{position:relative;min-height:340px;background:var(--bg);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px "Red Hat Text",sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .ax{stroke:var(--line)}
+.fig .cv{fill:none;stroke:var(--ink);stroke-width:2}
+.fig .pt{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.fig .now{fill:var(--acc);stroke:var(--bg);stroke-width:2.5}
+.fig .ref{stroke:var(--acc);stroke-dasharray:4 4}
+.fig .lb{fill:var(--ink);font-weight:700}
+.gk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gk div{background:var(--bg);border-radius:10px;padding:12px 14px}
+.gk span{display:block;font-size:13px;color:var(--mut)}
+.gk b{display:block;font:700 26px/1.15 "Red Hat Display",sans-serif;white-space:nowrap}
+.gk small{display:block;font-size:13px;color:var(--mut)}
+@media(max-width:860px){.gl .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band gl" aria-labelledby="gh">
+  <div class="wrap">
+    <h2 id="gh"></h2>
+    <p class="sub" data-t="gsub">λ sadece doğrulama verisiyle seçildi: NDCG@10 kaybı en fazla %5 olan en büyük λ. Aşağıdaki sayılar test verisinden, tüm kullanıcıların ortalaması.</p>
+    <div class="fig"><svg id="chart" role="img" aria-label="NDCG@10 ve az bilinen film payı"></svg></div>
+    <div class="gk" id="gk"></div>
+  </div>
+</section>
+
+<style>
+.ft .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:14px;color:var(--mut)}
+.ft h3{font-size:15px;color:var(--ink);margin:0 0 6px}
+.ft p{margin:0}
+.ft code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:860px){.ft .wrap{grid-template-columns:minmax(0,1fr)}}
+.err{background:var(--tint);color:var(--ink);padding:16px;border-radius:8px}
+</style>
+<footer class="band ft">
+  <div class="wrap">
+    <div><h3 data-t="m1h">Yöntem</h3><p data-t="m1">CP (Abdollahpouri vd., 2021) listeyi tek tek kurar; her adımda şu puanı en yüksek filmi ekler: (1 − λ) · puan − λ · JS(geçmiş, liste). Puan, BPR-MF puanının kullanıcının 100 adayı içinde 0–1'e ölçeklenmiş hâlidir. JS iki dağılımın farkıdır (0 = aynı).</p></div>
+    <div><h3 data-t="m2h">Veri</h3><p data-t="m2">MovieLens-1M; her kullanıcının zaman sırasına göre son %20'si test. Gruplar sadece eğitimden: etkileşimlerin ilk %20'sini toplayan filmler popüler, son %20'sini toplayanlar az bilinen. BPR-MF: RecBole, tohum 2020.</p></div>
+    <div><h3 data-t="m3h">Örnek kullanıcılar</h3><p data-t="m3">18 kullanıcı: keşif eğilimi × etkinlik dilimlerinden ikişer, rastgele (tohum 2020); λ = 0,8'de en az 2 filmi değişen ve listelerinde test döneminde izlenen en az 1 film olanlar arasından. Kod: <code>kod/adim6_demo_verisi.py</code></p></div>
+  </div>
+</footer>
+
+<script src="demo_verisi.js"></script>
+<script>
+{
+const D = window.DEMO_VERISI;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T = {
+  tr: {title:"Popülerlik yanlılığı: BPR‑MF ve CP yan yana",
+    lead:"Bir kullanıcı seçip λ'yı kaydırın. λ = 0 modelin kendi listesidir. λ büyüdükçe CP, listeyi kullanıcının geçmişindeki popüler / orta / az bilinen film dengesine yaklaştırır.",
+    user:"Kullanıcı", lamLabel:"λ (kalibrasyon ağırlığı)", chosen:"seçilen", p0:"BPR-MF (0)", p1:"Seçilen (0,8)", p2:"Sadece kalibrasyon (1)",
+    play:"▶ Oynat", stop:"■ Durdur", keys:"Klavye: ← → λ, ↑ ↓ kullanıcı",
+    lh:"BPR-MF: modelin listesi", lsub:"λ = 0, puana göre ilk 10", rh:"CP: yeniden sıralanmış", rsub:"λ = {l}, aynı 100 adaydan ilk 10",
+    legend:"Satırdaki renk filmin grubunu gösterir: gri popüler, mavi orta, pembe az bilinen. “✓ izledi”: kullanıcı bu filmi test döneminde gerçekten izledi. Çizgiler aynı filmi bağlar; kesikli çizgi listeden çıkan filmdir.",
+    g:["popüler","orta","az bilinen"], views:"{n} izlenme", hit:"✓ izledi", hitT:"Test döneminde gerçekten izledi", nw:"yeni",
+    uh:"Kullanıcı {u}", kes:["Keşif eğilimi düşük","Keşif eğilimi orta","Keşif eğilimi yüksek"], etk:["Az aktif","Orta aktif","Çok aktif"],
+    films:"{n} film (eğitim)", test:"testte {n} film", compH:"Grup payları: geçmiş ve listeler", hist:"Geçmişi", tailShare:"az bilinen",
+    kTail:"Az bilinen film (10'da)", kJS:"Kalibrasyon hatası (JS) ↓", kHit:"Testte izlenen (10'da)",
+    recent:"Son izledikleri (eğitim)", optg:["Keşif eğilimi düşük","Keşif eğilimi orta","Keşif eğilimi yüksek"],
+    gh:"Tüm {n} kullanıcıda λ = {l}: az bilinen payı {a} → {b}, NDCG@10 {c}",
+    gsub:"λ sadece doğrulama verisiyle seçildi: NDCG@10 kaybı en fazla %5 olan en büyük λ. Aşağıdaki sayılar test verisinden, tüm kullanıcıların ortalaması.",
+    gNow:"λ = {l} için", gNdcg:"NDCG@10", gPrec:"Precision@10 (isabet oranı)", gTail:"Az bilinen payı", gJS:"Kalibrasyon hatası (JS)", gCov:"Katalog kapsamı", gChg:"Değişen film (10'da)",
+    vs0:"λ = 0: {v}", xAx:"Az bilinen film payı (ilk 10)", yAx:"NDCG@10", hAvg:"geçmiş ort. {v}", sel:"seçilen",
+    m1h:"Yöntem", m1:"CP (Abdollahpouri vd., 2021) listeyi tek tek kurar; her adımda şu puanı en yüksek filmi ekler: (1 − λ) · puan − λ · JS(geçmiş, liste). Puan, BPR-MF puanının kullanıcının 100 adayı içinde 0–1'e ölçeklenmiş hâlidir. JS iki dağılımın farkıdır (0 = aynı).",
+    m2h:"Veri", m2:"MovieLens-1M; her kullanıcının zaman sırasına göre son %20'si test. Gruplar sadece eğitimden: etkileşimlerin ilk %20'sini toplayan filmler popüler, son %20'sini toplayanlar az bilinen. BPR-MF: RecBole, tohum 2020.",
+    m3h:"Örnek kullanıcılar", m3:"18 kullanıcı: keşif eğilimi × etkinlik dilimlerinden ikişer, rastgele (tohum 2020); λ = 0,8'de en az 2 filmi değişen ve listelerinde test döneminde izlenen en az 1 film olanlar arasından. Kod: <code>kod/adim6_demo_verisi.py</code>",
+    genre:{"Action":"Aksiyon","Adventure":"Macera","Animation":"Animasyon","Children's":"Çocuk","Comedy":"Komedi","Crime":"Suç","Documentary":"Belgesel","Drama":"Dram","Fantasy":"Fantastik","Film-Noir":"Kara film","Horror":"Korku","Musical":"Müzikal","Mystery":"Gizem","Romance":"Romantik","Sci-Fi":"Bilimkurgu","Thriller":"Gerilim","War":"Savaş","Western":"Western"},
+    err:"demo_verisi.js bulunamadı. Depo kökünde şunu çalıştırın: python kod/adim6_demo_verisi.py"},
+  en: {title:"Popularity bias: BPR‑MF and CP side by side",
+    lead:"Pick a user and move λ. At λ = 0 you see the model's own list. As λ grows, CP pulls the list towards the user's own mix of head / mid / tail movies.",
+    user:"User", lamLabel:"λ (calibration weight)", chosen:"selected", p0:"BPR-MF (0)", p1:"Selected (0.8)", p2:"Calibration only (1)",
+    play:"▶ Play", stop:"■ Stop", keys:"Keyboard: ← → λ, ↑ ↓ user",
+    lh:"BPR-MF: the model's list", lsub:"λ = 0, top 10 by score", rh:"CP: re-ranked", rsub:"λ = {l}, top 10 from the same 100 candidates",
+    legend:"Row colour shows the movie's group: grey head, blue mid, pink tail. “✓ watched”: the user really watched this movie in the test period. Lines join the same movie; a dashed line is a movie that left the list.",
+    g:["head","mid","tail"], views:"{n} views", hit:"✓ watched", hitT:"Watched in the test period", nw:"new",
+    uh:"User {u}", kes:["Low exploration","Medium exploration","High exploration"], etk:["Light user","Medium user","Heavy user"],
+    films:"{n} movies (train)", test:"{n} movies in test", compH:"Group shares: history and lists", hist:"History", tailShare:"tail",
+    kTail:"Tail movies (of 10)", kJS:"Miscalibration (JS) ↓", kHit:"Watched in test (of 10)",
+    recent:"Last watched (train)", optg:["Low exploration","Medium exploration","High exploration"],
+    gh:"All {n} users at λ = {l}: tail share {a} → {b}, NDCG@10 {c}",
+    gsub:"λ was chosen on validation data only: the largest λ with at most 5% NDCG@10 loss. The numbers below are test averages over all users.",
+    gNow:"at λ = {l}", gNdcg:"NDCG@10", gPrec:"Precision@10 (hit rate)", gTail:"Tail share", gJS:"Miscalibration (JS)", gCov:"Catalog coverage", gChg:"Changed movies (of 10)",
+    vs0:"λ = 0: {v}", xAx:"Tail share (top 10)", yAx:"NDCG@10", hAvg:"history avg. {v}", sel:"selected",
+    m1h:"Method", m1:"CP (Abdollahpouri et al., 2021) builds the list one movie at a time, each time adding the movie with the highest (1 − λ) · score − λ · JS(history, list). The score is the BPR-MF score scaled to 0–1 within the user's 100 candidates. JS measures how far two distributions are (0 = same).",
+    m2h:"Data", m2:"MovieLens-1M; the last 20% of each user's interactions (by time) is the test set. Groups come from training data only: movies that take the first 20% of interactions are head, the last 20% are tail. BPR-MF: RecBole, seed 2020.",
+    m3h:"Sample users", m3:"18 users: two from each exploration × activity cell, at random (seed 2020), among users whose list changes by at least 2 movies at λ = 0.8 and whose lists hold at least one movie watched in the test period. Code: <code>kod/adim6_demo_verisi.py</code>",
+    genre:{}, err:"demo_verisi.js not found. From the repository root run: python kod/adim6_demo_verisi.py"}
+};
+let lang = "tr", ui = 0, li = 16, timer = null;
+try { lang = localStorage.getItem("demo_dil") || "tr"; ui = +(localStorage.getItem("demo_kullanici") || 0); } catch (e) {}
+const t = k => T[lang][k];
+const f = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
+const nf = (x, d) => x.toLocaleString(lang === "tr" ? "tr-TR" : "en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pc = (x, d = 1) => lang === "tr" ? "%" + nf(x * 100, d) : nf(x * 100, d) + "%";
+const spc = (x, d = 1) => (x < 0 ? "−" : "+") + pc(Math.abs(x), d);
+const lamS = i => nf(D.lambdalar[i], 2);
+
+if (!D) {
+  document.querySelector("main").innerHTML = '<div class="wrap"><p class="err">' + esc(T.tr.err) + "<br>" + esc(T.en.err) + "</p></div>";
+} else {
+  const L = D.lambdalar, G = D.genel, SEL = L.indexOf(D.secilen_lambda);
+  if (ui < 0 || ui >= D.ornekler.length) ui = 0;
+  li = SEL;
+  const cnt = (o, l) => [0, 1, 2].map(g => l.filter(j => o.adaylar[j].grup === g).length);
+  const hits = (o, l) => l.filter(j => o.adaylar[j].testte_izledi).length;
+
+  const row = (o, j, r, other) => {
+    const a = o.adaylar[j], gen = a.tur.map(x => t("genre")[x] || x).join(", ");
+    const pos = other ? other.indexOf(j) : -2;
+    let mv = "";
+    if (pos === -1) mv = `<em class="nw">${esc(t("nw"))}</em>`;
+    else if (pos >= 0 && pos !== r) mv = `<em class="mv">${pos > r ? "↑" : "↓"}${Math.abs(pos - r)}</em>`;
+    const ok = a.testte_izledi ? `<em class="ok" title="${esc(t("hitT"))}">${esc(t("hit"))}</em>` : "";
+    return `<li data-f="${a.id}" data-g="${a.grup}" class="g${a.grup}">` +
+      `<span class="rk">${r + 1}</span><div class="tx"><b title="${esc(a.ad)}">${esc(a.ad)} <span>${a.yil ?? ""}</span></b>` +
+      `<small><i class="dot g${a.grup}"></i>${esc(t("g")[a.grup])} · ${esc(gen)} · ${esc(f(t("views"), {n: nf(a.izlenme, 0)}))}</small></div>` +
+      `<span class="bd">${mv}${ok}</span></li>`;
+  };
+
+  const bar = p => p.map((v, c) => `<i class="g${c}" style="width:${(v * 100).toFixed(1)}%">${v >= .14 ? pc(v, 0) : ""}</i>`).join("");
+
+  const drawLinks = () => {
+    const s = $("#links");
+    if (!s.clientWidth) { s.innerHTML = ""; return; }
+    const r0 = s.getBoundingClientRect(), W = r0.width;
+    const A = [...document.querySelectorAll("#bpr li")], B = [...document.querySelectorAll("#cp li")];
+    const y = el => { const r = el.getBoundingClientRect(); return (r.top - r0.top + r.height / 2).toFixed(1); };
+    const inB = new Map(B.map((el, i) => [el.dataset.f, el])), inA = new Set(A.map(el => el.dataset.f));
+    let h = "";
+    A.forEach(el => {
+      const y1 = y(el), g = el.dataset.g, m = inB.get(el.dataset.f);
+      if (m) { const y2 = y(m); h += `<path class="ln g${g}" d="M0 ${y1} C${W * .55} ${y1} ${W * .45} ${y2} ${W} ${y2}"/>`; }
+      else h += `<path class="ln out g${g}" d="M0 ${y1} H${W * .45}"/><circle class="end" cx="${W * .45}" cy="${y1}" r="3.5"/>`;
+    });
+    B.forEach(el => {
+      if (inA.has(el.dataset.f)) return;
+      const y2 = y(el), g = el.dataset.g;
+      h += `<path class="ln g${g}" d="M${W * .55} ${y2} H${W}"/><circle class="st g${g}" cx="${W * .55}" cy="${y2}" r="5"/>`;
+    });
+    s.innerHTML = h;
+  };
+
+  const drawChart = () => {
+    const s = $("#chart"), W = s.clientWidth, H = s.clientHeight;
+    if (!W || !H) return;
+    const m = {l: 62, r: 22, t: 40, b: 50};
+    const xs = G.map(g => g.pay_az_bilinen), ys = G.map(g => g["NDCG@10"]), hv = D.genel_gecmis_pay[2];
+    const x1 = Math.ceil(Math.max(...xs, hv) * 50 + .5) / 50, y0 = Math.floor(Math.min(...ys) * 200) / 200, y1 = Math.ceil(Math.max(...ys) * 200) / 200;
+    const X = v => m.l + v / x1 * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const narrow = W < 520;
+    let h = "";
+    for (let v = 0; v <= x1 + 1e-9; v += narrow ? .04 : .02) h += `<line class="ax" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}"/><text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle">${pc(v, 0)}</text>`;
+    for (let v = y0; v <= y1 + 1e-9; v += .005) h += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${nf(v, 3)}</text>`;
+    h += `<line class="ref" x1="${X(hv)}" x2="${X(hv)}" y1="${m.t}" y2="${H - m.b}"/><text x="${X(hv) - 6}" y="${m.t + 12}" text-anchor="end">${esc(f(t("hAvg"), {v: pc(hv)}))}</text>`;
+    h += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle">${esc(t("xAx"))}</text><text x="8" y="${m.t - 20}" class="lb">${esc(t("yAx"))}</text>`;
+    h += `<path class="cv" d="${G.map((g, i) => (i ? "L" : "M") + X(xs[i]).toFixed(1) + " " + Y(ys[i]).toFixed(1)).join(" ")}"/>`;
+    G.forEach((g, i) => { if (i !== li) h += `<circle class="pt" cx="${X(xs[i])}" cy="${Y(ys[i])}" r="${i === SEL ? 5 : 3}"/>`; });
+    h += `<text class="lb" x="${X(xs[0]) + 8}" y="${Y(ys[0]) - 8}">λ = 0</text><text class="lb" x="${X(xs[20]) - 8}" y="${Y(ys[20]) + 20}" text-anchor="end">λ = 1</text>`;
+    h += `<text class="lb" x="${X(xs[SEL]) - 10}" y="${Y(ys[SEL]) + 4}" text-anchor="end">★ ${esc(t("sel"))} ${lamS(SEL)}</text>`;
+    h += `<circle class="now" cx="${X(xs[li])}" cy="${Y(ys[li])}" r="8"/>`;
+    s.innerHTML = h;
+  };
+
+  const render = () => {
+    const o = D.ornekler[ui], b = o.listeler[0], c = o.listeler[li];
+    $("#lval").textContent = lamS(li);
+    $("#ltag").style.visibility = li === SEL ? "visible" : "hidden";
+    $("#lam").value = li;
+    $("#rsub").textContent = f(t("rsub"), {l: lamS(li)});
+    $("#bpr").innerHTML = b.map((j, r) => row(o, j, r, null)).join("");
+    $("#cp").innerHTML = c.map((j, r) => row(o, j, r, b)).join("");
+    document.querySelectorAll("#bpr li").forEach(el => { if (!c.some(j => String(o.adaylar[j].id) === el.dataset.f)) el.classList.add("drop"); });
+    $("#uh").textContent = f(t("uh"), {u: o.kullanici});
+    $("#utags").innerHTML = [t("kes")[o.kesif], t("etk")[o.etkinlik], f(t("films"), {n: nf(o.gecmis_film, 0)}), f(t("test"), {n: nf(o.testte_film, 0)})]
+      .map(x => `<span>${esc(x)}</span>`).join("");
+    const pb = cnt(o, b).map(v => v / D.k), pcp = cnt(o, c).map(v => v / D.k);
+    $("#comp").innerHTML = [[t("hist"), o.gecmis_pay], ["BPR-MF", pb], ["CP " + lamS(li), pcp]]
+      .map(([n, p]) => `<span>${esc(n)}</span><div class="sbar">${bar(p)}</div><span class="v">${esc(pc(p[2], 0))}</span>`).join("");
+    const kf = [[t("kTail"), cnt(o, b)[2], cnt(o, c)[2], 0], [t("kJS"), o.js[0], o.js[li], 2], [t("kHit"), hits(o, b), hits(o, c), 0]];
+    $("#ukf").innerHTML = kf.map(([n, a, z, d]) => `<div><span>${esc(n)}</span><b>${nf(a, d)} → ${nf(z, d)}</b></div>`).join("");
+    $("#rec").innerHTML = o.son_izlenenler.map(a => `<li><i class="dot g${a.grup}"></i>${esc(a.ad)} <span style="color:var(--mut)">${a.yil ?? ""}</span></li>`).join("");
+    const g0 = G[0], gs = G[SEL], gn = G[li];
+    $("#gh").textContent = f(t("gh"), {n: nf(D.kullanici_sayisi, 0), l: lamS(SEL), a: pc(g0.pay_az_bilinen), b: pc(gs.pay_az_bilinen), c: spc(gs["NDCG@10"] / g0["NDCG@10"] - 1)});
+    const gk = [[t("gNdcg"), nf(gn["NDCG@10"], 4), spc(gn["NDCG@10"] / g0["NDCG@10"] - 1)],
+      [t("gPrec"), nf(gn["Precision@10"], 4), spc(gn["Precision@10"] / g0["Precision@10"] - 1)],
+      [t("gTail"), pc(gn.pay_az_bilinen), f(t("vs0"), {v: pc(g0.pay_az_bilinen)})],
+      [t("gJS"), nf(gn.kalibrasyon_hatasi_JS, 3), spc(gn.kalibrasyon_hatasi_JS / g0.kalibrasyon_hatasi_JS - 1, 0)],
+      [t("gCov"), pc(gn.katalog_kapsami), f(t("vs0"), {v: pc(g0.katalog_kapsami)})],
+      [t("gChg"), nf(gn.degisen_film, 1), f(t("gNow"), {l: lamS(li)})]];
+    $("#gk").innerHTML = gk.map(([n, v, s]) => `<div><span>${esc(n)}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join("");
+    requestAnimationFrame(() => { drawLinks(); drawChart(); });
+    try { localStorage.setItem("demo_kullanici", ui); } catch (e) {}
+  };
+
+  const texts = () => {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(el => { const v = t(el.dataset.t); if (typeof v === "string") el.innerHTML = el.dataset.t.startsWith("m3") ? v : esc(v); });
+    $("#play").textContent = timer ? t("stop") : t("play");
+    $("#tr").setAttribute("aria-pressed", lang === "tr"); $("#en").setAttribute("aria-pressed", lang === "en");
+    $("#chart").setAttribute("aria-label", t("yAx") + " / " + t("xAx"));
+    const sel = $("#user");
+    sel.innerHTML = [0, 1, 2].map(k => `<optgroup label="${esc(t("optg")[k])}">` + D.ornekler.map((o, i) => [o, i]).filter(([o]) => o.kesif === k)
+      .map(([o, i]) => `<option value="${i}">${esc(f(t("uh"), {u: o.kullanici}))} · ${esc(t("etk")[o.etkinlik])} · ${esc(pc(o.gecmis_pay[2], 0))} ${esc(t("tailShare"))}</option>`).join("") + "</optgroup>").join("");
+    sel.value = ui;
+    try { localStorage.setItem("demo_dil", lang); } catch (e) {}
+    render();
+  };
+
+  const setL = i => { li = Math.max(0, Math.min(L.length - 1, i)); render(); };
+  const setU = i => { ui = (i + D.ornekler.length) % D.ornekler.length; $("#user").value = ui; render(); };
+  const stop = () => { clearInterval(timer); timer = null; $("#play").textContent = t("play"); };
+  $("#lam").addEventListener("input", e => { stop(); setL(+e.target.value); });
+  $("#user").addEventListener("change", e => setU(+e.target.value));
+  document.querySelectorAll(".pre [data-l]").forEach(bt => bt.addEventListener("click", () => { stop(); setL(+bt.dataset.l); }));
+  $("#play").addEventListener("click", () => {
+    if (timer) return stop();
+    if (li >= L.length - 1) setL(0);
+    timer = setInterval(() => { if (li >= L.length - 1) stop(); else setL(li + 1); }, 550);
+    $("#play").textContent = t("stop");
+  });
+  $("#tr").addEventListener("click", () => { lang = "tr"; texts(); });
+  $("#en").addEventListener("click", () => { lang = "en"; texts(); });
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input,select,textarea") || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = {ArrowLeft: () => setL(li - 1), ArrowRight: () => setL(li + 1), ArrowUp: () => setU(ui - 1), ArrowDown: () => setU(ui + 1), PageUp: () => setU(ui - 1), PageDown: () => setU(ui + 1)}[e.key];
+    if (k) { e.preventDefault(); stop(); k(); }
+  });
+  const ro = new ResizeObserver(() => { drawLinks(); drawChart(); });
+  ro.observe($("#pair")); ro.observe($("#chart"));
+  if (document.fonts) document.fonts.ready.then(() => { drawLinks(); drawChart(); });
+  texts();
+}
+}
+</script>
+</body>
+</html>
