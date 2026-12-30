@@ -23,7 +23,7 @@ Bu projede BPR-MF modelinin aday listeleri, kullanıcının geçmişindeki popü
 | 5b | Katkı: aday sayısı (100/200/500) ve kişisel λ_u | Tamam: aday sayısı dengeyi değiştirmedi; kişisel λ_u %5 bütçede kazanç yok |
 | 5c | CP hedefi: tüm geçmiş mi, son 20 film mi? | Tamam: son 20 film daha kötü; tüm geçmiş kalıyor |
 | 5d | Ek analizler: bütçe aşımı, anlamlılık, kullanıcı grupları | Tamam (yeni deney yok) |
-| 6 | Final: demo ve sunum (23 Aralık), final rapor (2 Ocak) | Sürüyor: demo sayfası hazır ([`demo/`](demo/)); sunum slaytları hazır (12 sayfa, İngilizce; konuşma notları [`raporlar/sunum/`](raporlar/sunum/)) |
+| 6 | Final rapor ve kod (31 Aralık 00:00), sunum (31 Aralık) | Final rapor [`raporlar/final_rapor/`](raporlar/final_rapor/); demo sayfası hazır ([`demo/`](demo/)); sunum slaytları hazır (12 sayfa, İngilizce; konuşma notları [`raporlar/sunum/`](raporlar/sunum/)) |
 
 ## Ana sonuçlar (test, ilk 10 öneri)
 
