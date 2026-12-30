@@ -66,13 +66,13 @@ button,select,input{font:inherit;color:inherit}
     <div class="ctl">
       <div><label for="user" data-t="user">Kullanıcı</label><select id="user"></select></div>
       <div>
-        <label for="lam" data-t="lamLabel">λ (kalibrasyon ağırlığı)</label>
+        <label for="lam" data-t="lamLabel">λ (düzeltme gücü)</label>
         <div class="lrow">
           <span class="lval big" id="lval">0,80</span><span class="ltag" id="ltag" data-t="chosen">seçilen</span>
           <div class="slid"><input id="lam" type="range" min="0" max="20" step="1" value="16" aria-describedby="lval"><span class="tick" style="left:11px">0</span><span class="tick" style="left:calc(11px + (100% - 22px)*.8)">0,8 ★</span><span class="tick" style="left:calc(100% - 11px)">1</span></div>
         </div>
         <div class="pre">
-          <button data-l="0" data-t="p0">BPR-MF (0)</button><button data-l="16" data-t="p1">Seçilen (0,8)</button><button data-l="20" data-t="p2">Sadece kalibrasyon (1)</button><button class="play" id="play" data-t="play">▶ Oynat</button>
+          <button data-l="0" data-t="p0">BPR-MF (0)</button><button data-l="16" data-t="p1">Seçilen (0,8)</button><button data-l="20" data-t="p2">Sadece düzeltme (1)</button><button class="play" id="play" data-t="play">▶ Oynat</button>
         </div>
       </div>
     </div>
@@ -178,7 +178,7 @@ li.drop{opacity:.5}
 <section class="band gl" aria-labelledby="gh">
   <div class="wrap">
     <h2 id="gh"></h2>
-    <p class="sub" data-t="gsub">λ sadece doğrulama verisiyle seçildi: NDCG@10 kaybı en fazla %5 olan en büyük λ. Aşağıdaki sayılar test verisinden, tüm kullanıcıların ortalaması.</p>
+    <p class="sub" data-t="gsub">λ sadece doğrulama verisiyle seçildi: NDCG@10 kaybı en fazla %5 olan en büyük λ. Sayılar test verisinden ve tek eğitimden (tohum 2020). 5 eğitim ortalamasında da aynı yön: az bilinen %3,4 → %9,0, doğruluk kaybı yaklaşık %7.</p>
     <div class="fig"><svg id="chart" role="img" aria-label="NDCG@10 ve az bilinen film payı"></svg></div>
     <div class="gk" id="gk"></div>
   </div>
@@ -209,7 +209,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const T = {
   tr: {title:"Popülerlik yanlılığı: BPR‑MF ve CP yan yana",
     lead:"Bir kullanıcı seçip λ'yı kaydırın. λ = 0 modelin kendi listesidir. λ büyüdükçe CP, listeyi kullanıcının geçmişindeki popüler / orta / az bilinen film dengesine yaklaştırır.",
-    user:"Kullanıcı", lamLabel:"λ (kalibrasyon ağırlığı)", chosen:"seçilen", p0:"BPR-MF (0)", p1:"Seçilen (0,8)", p2:"Sadece kalibrasyon (1)",
+    user:"Kullanıcı", lamLabel:"λ (düzeltme gücü)", chosen:"seçilen", p0:"BPR-MF (0)", p1:"Seçilen (0,8)", p2:"Sadece düzeltme (1)",
     play:"▶ Oynat", stop:"■ Durdur", keys:"Klavye: ← → λ, ↑ ↓ kullanıcı",
     lh:"BPR-MF: modelin listesi", lsub:"λ = 0, puana göre ilk 10", rh:"CP: yeniden sıralanmış", rsub:"λ = {l}, aynı 100 adaydan ilk 10",
     legend:"Satırdaki renk filmin grubunu gösterir: gri popüler, mavi orta, pembe az bilinen. “✓ izledi”: kullanıcı bu filmi test döneminde gerçekten izledi. Çizgiler aynı filmi bağlar; kesikli çizgi listeden çıkan filmdir.",
@@ -219,8 +219,8 @@ const T = {
     kTail:"Az bilinen film (10'da)", kJS:"Kalibrasyon hatası (JS) ↓", kHit:"Testte izlenen (10'da)",
     recent:"Son izledikleri (eğitim)", optg:["Keşif eğilimi düşük","Keşif eğilimi orta","Keşif eğilimi yüksek"],
     gh:"Tüm {n} kullanıcıda λ = {l}: az bilinen payı {a} → {b}, NDCG@10 {c}",
-    gsub:"λ sadece doğrulama verisiyle seçildi: NDCG@10 kaybı en fazla %5 olan en büyük λ. Aşağıdaki sayılar test verisinden, tüm kullanıcıların ortalaması.",
-    gNow:"λ = {l} için", gNdcg:"NDCG@10", gPrec:"Precision@10 (isabet oranı)", gTail:"Az bilinen payı", gJS:"Kalibrasyon hatası (JS)", gCov:"Katalog kapsamı", gChg:"Değişen film (10'da)",
+    gsub:"λ sadece doğrulama verisiyle seçildi: NDCG@10 kaybı en fazla %5 olan en büyük λ. Sayılar test verisinden ve tek eğitimden (tohum 2020). 5 eğitim ortalamasında da aynı yön: az bilinen %3,4 → %9,0, doğruluk kaybı yaklaşık %7.",
+    gNow:"λ = {l} için", gNdcg:"NDCG@10", gPrec:"Precision@10 (isabet oranı)", gTail:"Az bilinen payı", gJS:"Kalibrasyon hatası (JS)", gCov:"Film çeşitliliği (katalog kapsamı)", gChg:"Değişen film (10'da)",
     vs0:"λ = 0: {v}", xAx:"Az bilinen film payı (ilk 10)", yAx:"NDCG@10", hAvg:"geçmiş ort. {v}", sel:"seçilen",
     m1h:"Yöntem", m1:"CP (Abdollahpouri vd., 2021) listeyi tek tek kurar; her adımda şu puanı en yüksek filmi ekler: (1 − λ) · puan − λ · JS(geçmiş, liste). Puan, BPR-MF puanının kullanıcının 100 adayı içinde 0–1'e ölçeklenmiş hâlidir. JS iki dağılımın farkıdır (0 = aynı).",
     m2h:"Veri", m2:"MovieLens-1M; her kullanıcının zaman sırasına göre son %20'si test. Gruplar sadece eğitimden: etkileşimlerin ilk %20'sini toplayan filmler popüler, son %20'sini toplayanlar az bilinen. BPR-MF: RecBole, tohum 2020.",
@@ -229,7 +229,7 @@ const T = {
     err:"demo_verisi.js bulunamadı. Depo kökünde şunu çalıştırın: python kod/adim6_demo_verisi.py"},
   en: {title:"Popularity bias: BPR‑MF and CP side by side",
     lead:"Pick a user and move λ. At λ = 0 you see the model's own list. As λ grows, CP pulls the list towards the user's own mix of head / mid / tail movies.",
-    user:"User", lamLabel:"λ (calibration weight)", chosen:"selected", p0:"BPR-MF (0)", p1:"Selected (0.8)", p2:"Calibration only (1)",
+    user:"User", lamLabel:"λ (correction strength)", chosen:"selected", p0:"BPR-MF (0)", p1:"Selected (0.8)", p2:"Correction only (1)",
     play:"▶ Play", stop:"■ Stop", keys:"Keyboard: ← → λ, ↑ ↓ user",
     lh:"BPR-MF: the model's list", lsub:"λ = 0, top 10 by score", rh:"CP: re-ranked", rsub:"λ = {l}, top 10 from the same 100 candidates",
     legend:"Row colour shows the movie's group: grey head, blue mid, pink tail. “✓ watched”: the user really watched this movie in the test period. Lines join the same movie; a dashed line is a movie that left the list.",
@@ -239,16 +239,15 @@ const T = {
     kTail:"Tail movies (of 10)", kJS:"Miscalibration (JS) ↓", kHit:"Watched in test (of 10)",
     recent:"Last watched (train)", optg:["Low exploration","Medium exploration","High exploration"],
     gh:"All {n} users at λ = {l}: tail share {a} → {b}, NDCG@10 {c}",
-    gsub:"λ was chosen on validation data only: the largest λ with at most 5% NDCG@10 loss. The numbers below are test averages over all users.",
-    gNow:"at λ = {l}", gNdcg:"NDCG@10", gPrec:"Precision@10 (hit rate)", gTail:"Tail share", gJS:"Miscalibration (JS)", gCov:"Catalog coverage", gChg:"Changed movies (of 10)",
+    gsub:"λ was chosen on validation data only: the largest λ with at most 5% NDCG@10 loss. Numbers are test averages from one training run (seed 2020). The 5-run average points the same way: tail share 3.4% → 9.0%, accuracy loss about 7%.",
+    gNow:"at λ = {l}", gNdcg:"NDCG@10", gPrec:"Precision@10 (hit rate)", gTail:"Tail share", gJS:"Miscalibration (JS)", gCov:"Movie variety (catalog coverage)", gChg:"Changed movies (of 10)",
     vs0:"λ = 0: {v}", xAx:"Tail share (top 10)", yAx:"NDCG@10", hAvg:"history avg. {v}", sel:"selected",
     m1h:"Method", m1:"CP (Abdollahpouri et al., 2021) builds the list one movie at a time, each time adding the movie with the highest (1 − λ) · score − λ · JS(history, list). The score is the BPR-MF score scaled to 0–1 within the user's 100 candidates. JS measures how far two distributions are (0 = same).",
     m2h:"Data", m2:"MovieLens-1M; the last 20% of each user's interactions (by time) is the test set. Groups come from training data only: movies that take the first 20% of interactions are head, the last 20% are tail. BPR-MF: RecBole, seed 2020.",
     m3h:"Sample users", m3:"18 users: two from each exploration × activity cell, at random (seed 2020), among users whose list changes by at least 2 movies at λ = 0.8 and whose lists hold at least one movie watched in the test period. Code: <code>kod/adim6_demo_verisi.py</code>",
     genre:{}, err:"demo_verisi.js not found. From the repository root run: python kod/adim6_demo_verisi.py"}
 };
-let lang = "tr", ui = 0, li = 16, timer = null;
-try { lang = localStorage.getItem("demo_dil") || "tr"; ui = +(localStorage.getItem("demo_kullanici") || 0); } catch (e) {}
+let lang = "tr", ui = 0, li = 16, timer = null;   // her açılışta sunumdaki durum: Türkçe, kullanıcı 2329, λ = 0,8
 const t = k => T[lang][k];
 const f = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
 const nf = (x, d) => x.toLocaleString(lang === "tr" ? "tr-TR" : "en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -260,7 +259,7 @@ if (!D) {
   document.querySelector("main").innerHTML = '<div class="wrap"><p class="err">' + esc(T.tr.err) + "<br>" + esc(T.en.err) + "</p></div>";
 } else {
   const L = D.lambdalar, G = D.genel, SEL = L.indexOf(D.secilen_lambda);
-  if (ui < 0 || ui >= D.ornekler.length) ui = 0;
+  ui = Math.max(0, D.ornekler.findIndex(o => o.kullanici === 2329));
   li = SEL;
   const cnt = (o, l) => [0, 1, 2].map(g => l.filter(j => o.adaylar[j].grup === g).length);
   const hits = (o, l) => l.filter(j => o.adaylar[j].testte_izledi).length;
@@ -351,7 +350,6 @@ if (!D) {
       [t("gChg"), nf(gn.degisen_film, 1), f(t("gNow"), {l: lamS(li)})]];
     $("#gk").innerHTML = gk.map(([n, v, s]) => `<div><span>${esc(n)}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join("");
     requestAnimationFrame(() => { drawLinks(); drawChart(); });
-    try { localStorage.setItem("demo_kullanici", ui); } catch (e) {}
   };
 
   const texts = () => {
@@ -364,7 +362,6 @@ if (!D) {
     sel.innerHTML = [0, 1, 2].map(k => `<optgroup label="${esc(t("optg")[k])}">` + D.ornekler.map((o, i) => [o, i]).filter(([o]) => o.kesif === k)
       .map(([o, i]) => `<option value="${i}">${esc(f(t("uh"), {u: o.kullanici}))} · ${esc(t("etk")[o.etkinlik])} · ${esc(pc(o.gecmis_pay[2], 0))} ${esc(t("tailShare"))}</option>`).join("") + "</optgroup>").join("");
     sel.value = ui;
-    try { localStorage.setItem("demo_dil", lang); } catch (e) {}
     render();
   };
 
@@ -376,7 +373,7 @@ if (!D) {
   document.querySelectorAll(".pre [data-l]").forEach(bt => bt.addEventListener("click", () => { stop(); setL(+bt.dataset.l); }));
   $("#play").addEventListener("click", () => {
     if (timer) return stop();
-    if (li >= L.length - 1) setL(0);
+    setL(0);
     timer = setInterval(() => { if (li >= L.length - 1) stop(); else setL(li + 1); }, 550);
     $("#play").textContent = t("stop");
   });
